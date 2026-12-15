@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="ember"] {
+  --bg-base: #0c0a09;
+  --bg-elevated: #171412;
+  --glass-bg: rgba(28, 25, 23, 0.72);
+  --glass-bg-strong: rgba(23, 20, 18, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #fafaf9;
+  --text-secondary: #d6d3d1;
+  --text-muted: #a8a29e;
+  --accent-1: #f97316;
+  --accent-2: #ec4899;
+  --accent-3: #f59e0b;
+  --primary-gradient: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+  --mesh-1: rgba(249, 115, 22, 0.11);
+  --mesh-2: rgba(244, 63, 94, 0.1);
+  --mesh-3: rgba(245, 158, 11, 0.09);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --scrollbar-thumb-hover: rgba(249, 115, 22, 0.45);
+}
+
+[data-theme="jade"] {
+  --bg-base: #070b0a;
+  --bg-elevated: #0f1715;
+  --glass-bg: rgba(17, 26, 23, 0.74);
+  --glass-bg-strong: rgba(13, 20, 18, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #f0fdf9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-1: #10b981;
+  --accent-2: #06b6d4;
+  --accent-3: #34d399;
+  --primary-gradient: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+  --mesh-1: rgba(16, 185, 129, 0.11);
+  --mesh-2: rgba(6, 182, 212, 0.1);
+  --mesh-3: rgba(52, 211, 153, 0.08);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --scrollbar-thumb-hover: rgba(16, 185, 129, 0.45);
+}
+
+[data-theme="aurora"] {
+  --bg-base: #faf8f5;
+  --bg-elevated: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(28, 25, 23, 0.09);
+  --glass-border-strong: rgba(28, 25, 23, 0.16);
+  --text-primary: #1c1917;
+  --text-secondary: #44403c;
+  --text-muted: #78716c;
+  --accent-1: #ea580c;
+  --accent-2: #db2777;
+  --accent-3: #d97706;
+  --primary-gradient: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+  --mesh-1: rgba(249, 115, 22, 0.1);
+  --mesh-2: rgba(244, 63, 94, 0.09);
+  --mesh-3: rgba(245, 158, 11, 0.09);
+  --scrollbar-thumb: rgba(28, 25, 23, 0.18);
+  --scrollbar-thumb-hover: rgba(249, 115, 22, 0.5);
+}
+
+html,
+body {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+}
+
+.font-mono-meta {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@keyframes mesh-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+}
+
+.ambient-mesh {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--bg-base) 0%, var(--bg-elevated) 100%);
+}
+
+.ambient-mesh::before,
+.ambient-mesh::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  animation: mesh-drift 18s ease-in-out infinite;
+}
+
+.ambient-mesh::before {
+  top: -12%;
+  left: -8%;
+  width: 52vw;
+  height: 52vw;
+  background: radial-gradient(circle, var(--mesh-1) 0%, var(--mesh-3) 50%, transparent 72%);
+}
+
+.ambient-mesh::after {
+  bottom: -16%;
+  right: -10%;
+  width: 50vw;
+  height: 50vw;
+  animation-delay: -9s;
+  background: radial-gradient(circle, var(--mesh-2) 0%, var(--mesh-1) 50%, transparent 72%);
+}
+
+.glass-surface {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-surface-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+}
+
+.primary-gradient {
+  background: var(--primary-gradient);
+}
+
+.smooth-ui {
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 28s linear infinite;
+}
+
+.ticker-wrap:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
