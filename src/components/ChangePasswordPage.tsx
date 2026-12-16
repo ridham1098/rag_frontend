@@ -86,7 +86,7 @@ export function ChangePasswordPage({
         <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <span>
-            You must replace your temporary password before accessing RAG Studio.
+            You must replace your temporary password before accessing DocuMind AI.
           </span>
         </div>
 

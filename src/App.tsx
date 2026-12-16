@@ -5,19 +5,30 @@ import { AuthPage } from './components/AuthPage';
 import { ChangePasswordPage } from './components/ChangePasswordPage';
 import { WorkspacePage } from './components/WorkspacePage';
 
-export type StudioTheme = 'ember' | 'jade' | 'aurora';
+export type StudioTheme = 'system' | 'dark' | 'light';
 
-const THEME_STORAGE_KEY = 'rag_studio_theme_v1';
-const THEME_ORDER: StudioTheme[] = ['ember', 'jade', 'aurora'];
+const THEME_STORAGE_KEY = 'rag_studio_theme_v2';
 
 function loadStoredTheme(): StudioTheme {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'ember' || saved === 'jade' || saved === 'aurora') {
+    if (saved === 'system' || saved === 'dark' || saved === 'light') {
       return saved;
     }
   } catch {
     // ignore storage errors
+  }
+  return 'system';
+}
+
+function resolveAppliedTheme(mode: StudioTheme): 'ember' | 'aurora' {
+  if (mode === 'light') return 'aurora';
+  if (mode === 'dark') return 'ember';
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: light)').matches
+  ) {
+    return 'aurora';
   }
   return 'ember';
 }
@@ -30,20 +41,29 @@ export function App() {
   const [theme, setTheme] = useState<StudioTheme>(() => loadStoredTheme());
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    const apply = () => {
+      document.documentElement.setAttribute(
+        'data-theme',
+        resolveAppliedTheme(theme),
+      );
+    };
+
+    apply();
+
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // ignore storage errors
     }
-  }, [theme]);
 
-  const handleCycleTheme = () => {
-    setTheme((prev) => {
-      const idx = THEME_ORDER.indexOf(prev);
-      return THEME_ORDER[(idx + 1) % THEME_ORDER.length];
-    });
-  };
+    if (theme !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
+      return;
+    }
+
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [theme]);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -98,7 +118,13 @@ export function App() {
             user={user}
             demoMode={demoMode}
             theme={theme}
-            onCycleTheme={handleCycleTheme}
+            onChangeTheme={setTheme}
+            onProfileNameChange={(name) =>
+              setUser((prev) => (prev ? { ...prev, name } : prev))
+            }
+            onProfilePictureChange={(profilePicture) =>
+              setUser((prev) => (prev ? { ...prev, profilePicture } : prev))
+            }
             onDocumentsChange={setDocuments}
             onLogout={handleLogout}
           />

@@ -9,6 +9,7 @@ interface AuthPageProps {
 
 export function AuthPage({ onAuthenticated }: AuthPageProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -22,7 +23,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
       const user =
         mode === 'signin'
           ? await api.login(email.trim(), password)
-          : await api.register(email.trim(), password);
+          : await api.register(email.trim(), password, name.trim() || undefined);
       const role = user.role ?? resolveRoleForEmail(user.email);
       onAuthenticated({ ...user, role }, false);
     } catch (err) {
@@ -40,7 +41,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/25 bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-300">
               <Flame className="h-3.5 w-3.5 text-orange-400" />
-              RAG Studio • Private Knowledge Workspace
+              DocuMind AI • Private Knowledge Workspace
             </div>
 
             <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
@@ -115,7 +116,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
               </h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 {mode === 'signin'
-                  ? 'Sign in with your email and password to open RAG Studio.'
+                  ? 'Sign in with your email and password to open DocuMind AI.'
                   : 'Register a new account to start searching your knowledge base.'}
               </p>
             </div>
@@ -127,6 +128,22 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === 'signup' && (
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name (optional)"
+                    className="glass-surface smooth-ui w-full rounded-xl px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-orange-500/60 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  />
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[var(--text-secondary)]">
                   Email

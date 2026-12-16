@@ -7,8 +7,10 @@ export type UserRole = 'super_admin' | 'admin' | 'employee';
 export interface AuthUser {
   id: string;
   email: string;
+  name?: string | null;
   role?: UserRole;
   mustChangePassword?: boolean;
+  profilePicture?: string | null;
 }
 
 export interface DocumentItem {
@@ -140,10 +142,14 @@ export const api = {
     return data.user;
   },
 
-  async register(email: string, password: string) {
+  async register(email: string, password: string, name?: string) {
     await request('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({
+        email,
+        password,
+        ...(name?.trim() ? { name: name.trim() } : {}),
+      }),
     });
 
     return this.login(email, password);
@@ -151,6 +157,20 @@ export const api = {
 
   getMe() {
     return request<AuthUser>('/auth/me');
+  },
+
+  updateProfileName(name: string) {
+    return request<AuthUser>('/auth/profile-name', {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  updateProfilePicture(profilePicture: string | null) {
+    return request<AuthUser>('/auth/profile-picture', {
+      method: 'PATCH',
+      body: JSON.stringify({ profilePicture }),
+    });
   },
 
   changePassword(currentPassword: string, newPassword: string) {
@@ -173,10 +193,15 @@ export const api = {
     return request<AuthUser[]>('/auth/users');
   },
 
-  createUser(email: string, password: string, role: UserRole) {
+  createUser(email: string, password: string, role: UserRole, name?: string) {
     return request<AuthUser>('/auth/users', {
       method: 'POST',
-      body: JSON.stringify({ email, password, role }),
+      body: JSON.stringify({
+        email,
+        password,
+        role,
+        ...(name?.trim() ? { name: name.trim() } : {}),
+      }),
     });
   },
 

@@ -12,21 +12,25 @@ import remarkGfm from 'remark-gfm';
 import {
   AlertTriangle,
   BookOpen,
+  Camera,
+  Check,
   ChevronRight,
   Crown,
   FileText,
   Flame,
-  FolderOpen,
-  Lock,
   LogOut,
   MessageSquare,
+  Monitor,
+  Moon,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  Pencil,
   Plus,
   Send,
   ShieldCheck,
   Sparkles,
+  Sun,
   Trash2,
   Upload,
   User as UserIcon,
@@ -59,7 +63,9 @@ interface WorkspacePageProps {
   user: AuthUser;
   demoMode: boolean;
   theme: StudioTheme;
-  onCycleTheme: () => void;
+  onChangeTheme: (theme: StudioTheme) => void;
+  onProfileNameChange?: (name: string) => void;
+  onProfilePictureChange?: (profilePicture: string | null) => void;
   onDocumentsChange: (docs: DocumentItem[]) => void;
   onLogout: () => void;
 }
@@ -115,9 +121,9 @@ const STARTER_PROMPTS = [
 ];
 
 const THEME_LABELS: Record<StudioTheme, string> = {
-  ember: 'Solar Ember',
-  jade: 'Obsidian Jade',
-  aurora: 'Aurora Light',
+  system: 'System',
+  dark: 'Dark',
+  light: 'Light',
 };
 
 function getSourceFilename(source: SourceItem): string {
@@ -173,11 +179,22 @@ function formatAnswerWithCitationLinks(
   return cleaned.replace(/\[(\d+)\]/g, '[[$1]](#cite-$1)');
 }
 
+function formatDisplayName(email: string): string {
+  const local = email.split('@')[0]?.trim() || 'User';
+  return local
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ');
+}
+
 export function WorkspacePage({
   user,
   demoMode,
   theme,
-  onCycleTheme,
+  onChangeTheme,
+  onProfileNameChange,
+  onProfilePictureChange,
   onDocumentsChange,
   onLogout,
 }: WorkspacePageProps) {
@@ -197,6 +214,7 @@ export function WorkspacePage({
 
   const [usersModalOpen, setUsersModalOpen] = useState(false);
   const [roleInfoOpen, setRoleInfoOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarTab, setSidebarTab] = useState<'chats' | 'docs'>('chats');
   const [isDragging, setIsDragging] = useState(false);
@@ -234,6 +252,179 @@ export function WorkspacePage({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
+  const themeMenuRef = useRef<HTMLDivElement | null>(null);
+  const profilePicInputRef = useRef<HTMLInputElement | null>(null);
+  const [profileName, setProfileName] = useState<string | null>(
+    user.name ?? null,
+  );
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [savingName, setSavingName] = useState(false);
+
+  useEffect(() => {
+    setProfileName(user.name ?? null);
+  }, [user.name]);
+
+  const displayName =
+    profileName?.trim() || formatDisplayName(user.email);
+  const avatarInitial =
+    displayName.charAt(0).toUpperCase() || 'U';
+
+  const handleSaveProfileName = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = nameDraft.trim();
+    if (!trimmed || savingName) return;
+
+    if (demoMode) {
+      setProfileName(trimmed);
+      setEditingName(false);
+      onProfileNameChange?.(trimmed);
+      return;
+    }
+
+    setSavingName(true);
+    try {
+      const updated = await api.updateProfileName(trimmed);
+      const savedName = updated.name ?? trimmed;
+      setProfileName(savedName);
+      setEditingName(false);
+      onProfileNameChange?.(savedName);
+    } catch (err) {
+      setStatusError(
+        err instanceof Error ? err.message : 'Failed to update name',
+      );
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  const profilePicStorageKey = `rag_profile_pic_v1:${user.email.trim().toLowerCase()}`;
+  const [profilePic, setProfilePic] = useState<string | null>(() => {
+    if (!demoMode) {
+      return user.profilePicture ?? null;
+    }
+    try {
+      return localStorage.getItem(
+        `rag_profile_pic_v1:${user.email.trim().toLowerCase()}`,
+      );
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    if (!demoMode) {
+      setProfilePic(user.profilePicture ?? null);
+      return;
+    }
+    try {
+      setProfilePic(localStorage.getItem(profilePicStorageKey));
+    } catch {
+      setProfilePic(null);
+    }
+  }, [demoMode, profilePicStorageKey, user.profilePicture]);
+
+  const handleProfilePicChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setStatusError('Please select a valid image file.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        if (demoMode) {
+          try {
+            localStorage.setItem(profilePicStorageKey, dataUrl);
+          } catch {
+            // ignore quota errors
+          }
+          setProfilePic(dataUrl);
+          return;
+        }
+
+        try {
+          const updated = await api.updateProfilePicture(dataUrl);
+          const savedPic = updated.profilePicture ?? dataUrl;
+          setProfilePic(savedPic);
+          onProfilePictureChange?.(savedPic);
+        } catch (err) {
+          setStatusError(
+            err instanceof Error
+              ? err.message
+              : 'Failed to save profile picture',
+          );
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleRemoveProfilePic = async () => {
+    if (demoMode) {
+      try {
+        localStorage.removeItem(profilePicStorageKey);
+      } catch {
+        // ignore storage errors
+      }
+      setProfilePic(null);
+      return;
+    }
+
+    try {
+      await api.updateProfilePicture(null);
+      setProfilePic(null);
+      onProfilePictureChange?.(null);
+    } catch (err) {
+      setStatusError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to remove profile picture',
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (!roleInfoOpen && !themeMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        roleInfoOpen &&
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(target)
+      ) {
+        setRoleInfoOpen(false);
+      }
+      if (
+        themeMenuOpen &&
+        themeMenuRef.current &&
+        !themeMenuRef.current.contains(target)
+      ) {
+        setThemeMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [roleInfoOpen, themeMenuOpen]);
 
   useEffect(() => {
     onDocumentsChange(documents);
@@ -260,15 +451,17 @@ export function WorkspacePage({
     email: string,
     password: string,
     role: UserRole,
+    name?: string,
   ) => {
     if (!demoMode) {
       try {
-        const created = await api.createUser(email, password, role);
+        const created = await api.createUser(email, password, role, name);
         setRbacUsers((prev) => [
           ...prev,
           {
             id: created.id,
             email: created.email,
+            name: created.name ?? name ?? null,
             role: created.role ?? role,
           },
         ]);
@@ -289,14 +482,14 @@ export function WorkspacePage({
       ) {
         return prev.map((u) =>
           u.email.toLowerCase() === email.toLowerCase()
-            ? { ...u, role }
+            ? { ...u, role, ...(name ? { name } : {}) }
             : u,
         );
       }
 
       return [
         ...prev,
-        { id: `rbac-${Date.now()}`, email, role },
+        { id: `rbac-${Date.now()}`, email, name: name ?? null, role },
       ];
     });
   };
@@ -373,6 +566,7 @@ export function WorkspacePage({
             backendUsers.map((u) => ({
               id: u.id,
               email: u.email,
+              name: u.name ?? null,
               role: u.role ?? 'employee',
             })),
           );
@@ -721,11 +915,7 @@ export function WorkspacePage({
           </div>
 
           <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
-            RAG Studio
-          </span>
-
-          <span className="glass-surface font-mono-meta hidden rounded-full px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)] sm:inline-flex">
-            Knowledge Base ({documents.length} docs)
+            DocuMind AI
           </span>
 
           <span
@@ -767,6 +957,7 @@ export function WorkspacePage({
                         backendUsers.map((u) => ({
                           id: u.id,
                           email: u.email,
+                          name: u.name ?? null,
                           role: u.role ?? 'employee',
                         })),
                       ),
@@ -794,17 +985,6 @@ export function WorkspacePage({
           <span className="glass-surface font-mono-meta hidden rounded-xl px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)] sm:inline-flex">
             {user.email}
           </span>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            title="Logout"
-            aria-label="Logout"
-            className="glass-surface smooth-ui inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[var(--text-secondary)] hover:border-orange-500/40 hover:text-[var(--text-primary)]"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Logout</span>
-          </button>
         </div>
       </header>
 
@@ -867,81 +1047,320 @@ export function WorkspacePage({
               )}
               <MessageSquare className="h-4 w-4" />
             </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSidebarTab('docs');
-                setSidebarOpen(true);
-              }}
-              title="Knowledge Base"
-              className={`smooth-ui relative flex h-10 w-10 items-center justify-center rounded-xl ${
-                sidebarOpen && sidebarTab === 'docs'
-                  ? 'bg-orange-500/15 text-orange-400'
-                  : 'text-[var(--text-muted)] hover:bg-white/5 hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {sidebarOpen && sidebarTab === 'docs' && (
-                <span className="primary-gradient absolute -left-2 h-5 w-1 rounded-r-full" />
-              )}
-              <FolderOpen className="h-4 w-4" />
-            </button>
           </div>
 
           <div className="flex flex-col items-center gap-2">
             <button
               type="button"
-              onClick={onCycleTheme}
-              title={`Theme: ${THEME_LABELS[theme]} (click to switch)`}
-              className="smooth-ui flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-white/5 hover:text-orange-400"
+              onClick={() => {
+                setRoleInfoOpen(false);
+                setThemeMenuOpen((prev) => !prev);
+              }}
+              title={`Theme: ${THEME_LABELS[theme]}`}
+              aria-label="Theme settings"
+              className={`smooth-ui flex h-10 w-10 items-center justify-center rounded-xl ${
+                themeMenuOpen
+                  ? 'bg-orange-500/15 text-orange-400'
+                  : 'text-[var(--text-muted)] hover:bg-white/5 hover:text-orange-400'
+              }`}
             >
-              <Palette className="h-4 w-4" />
+              {theme === 'light' ? (
+                <Sun className="h-4 w-4" />
+              ) : theme === 'dark' ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Monitor className="h-4 w-4" />
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => {
-                if (canManageUsers) {
-                  setUsersModalOpen(true);
-                } else {
-                  setRoleInfoOpen((prev) => !prev);
-                }
+                setThemeMenuOpen(false);
+                setRoleInfoOpen((prev) => !prev);
               }}
-              title={`Role: ${isSuperAdmin ? 'Super Admin' : canUploadAndEmbed ? 'Admin' : 'Employee'}`}
-              className="smooth-ui flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-white/5 hover:text-[var(--text-primary)]"
+              title={`Profile (${user.email})`}
+              aria-label="Open profile menu"
+              className={`smooth-ui flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border text-xs font-bold ${
+                roleInfoOpen
+                  ? 'primary-gradient border-transparent text-white shadow-md shadow-orange-500/25'
+                  : 'glass-surface border-[var(--glass-border-strong)] text-[var(--text-primary)] hover:border-orange-500/50'
+              }`}
             >
-              {isSuperAdmin ? (
-                <Crown className="h-4 w-4 text-amber-400" />
-              ) : canUploadAndEmbed ? (
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              {profilePic ? (
+                <img
+                  src={profilePic}
+                  alt={displayName}
+                  className="h-full w-full object-cover"
+                />
               ) : (
-                <UserIcon className="h-4 w-4" />
+                avatarInitial
               )}
             </button>
           </div>
         </nav>
 
-        {/* Role Info Popover (for non-Super Admin rail icon) */}
-        {roleInfoOpen && !canManageUsers && (
-          <div className="glass-surface-strong fixed bottom-14 left-16 z-40 w-64 rounded-2xl p-3.5 text-xs shadow-2xl">
-            <div className="mb-1.5 flex items-center justify-between font-semibold text-[var(--text-primary)]">
-              <span>Account &amp; Role</span>
+        {/* Hidden Profile Picture Input */}
+        <input
+          ref={profilePicInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleProfilePicChange}
+          className="hidden"
+        />
+
+        {/* Theme Switcher Popover (System / Dark / Light) */}
+        {themeMenuOpen && (
+          <div
+            ref={themeMenuRef}
+            className="glass-surface-strong fixed bottom-16 left-16 z-40 w-52 overflow-hidden rounded-2xl p-1.5 text-xs shadow-2xl"
+          >
+            <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              Appearance
+            </div>
+            {(
+              [
+                { id: 'system', label: 'System (Device)', Icon: Monitor },
+                { id: 'dark', label: 'Dark', Icon: Moon },
+                { id: 'light', label: 'Light', Icon: Sun },
+              ] as const
+            ).map(({ id, label, Icon }) => {
+              const active = theme === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    onChangeTheme(id);
+                    setThemeMenuOpen(false);
+                  }}
+                  className={`smooth-ui flex w-full items-center justify-between rounded-xl px-3 py-2 text-left ${
+                    active
+                      ? 'bg-orange-500/15 font-semibold text-orange-400'
+                      : 'text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4" />
+                    <span>{label}</span>
+                  </span>
+                  {active && <Check className="h-3.5 w-3.5" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Bottom-Left Profile Dropdown Menu */}
+        {roleInfoOpen && (
+          <div
+            ref={profileMenuRef}
+            className="glass-surface-strong fixed bottom-3 left-16 z-40 w-72 overflow-hidden rounded-2xl text-xs shadow-2xl"
+          >
+            <div className="border-b border-[var(--glass-border)] px-4 py-3.5">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => profilePicInputRef.current?.click()}
+                  title={profilePic ? 'Change profile photo' : 'Add profile photo'}
+                  className="primary-gradient group relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-bold text-white ring-2 ring-orange-500/25 shadow-md shadow-orange-500/20"
+                >
+                  {profilePic ? (
+                    <img
+                      src={profilePic}
+                      alt={displayName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    avatarInitial
+                  )}
+                  <span className="smooth-ui absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100">
+                    <Camera className="h-4 w-4 text-white" />
+                  </span>
+                </button>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate text-sm font-bold text-[var(--text-primary)]">
+                      {displayName}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNameDraft(displayName);
+                        setEditingName((prev) => !prev);
+                      }}
+                      title="Edit name"
+                      className="smooth-ui rounded-md p-1 text-[var(--text-muted)] hover:bg-orange-500/10 hover:text-orange-500"
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                  </div>
+                  <div className="font-mono-meta truncate text-[11px] text-[var(--text-muted)]">
+                    {user.email}
+                  </div>
+                </div>
+              </div>
+
+              {editingName && (
+                <form
+                  onSubmit={handleSaveProfileName}
+                  className="mt-3 flex items-center gap-1.5"
+                >
+                  <input
+                    type="text"
+                    required
+                    maxLength={120}
+                    autoFocus
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    placeholder="Display name"
+                    className="glass-surface min-w-0 flex-1 rounded-xl px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-orange-500/60 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingName}
+                    className="primary-gradient smooth-ui rounded-xl px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+                  >
+                    {savingName ? '...' : 'Save'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingName(false)}
+                    className="glass-surface smooth-ui rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    Cancel
+                  </button>
+                </form>
+              )}
+
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => profilePicInputRef.current?.click()}
+                  className="glass-surface smooth-ui inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-orange-500/40 hover:text-[var(--text-primary)]"
+                >
+                  <Camera className="h-3 w-3 text-orange-500" />
+                  {profilePic ? 'Change photo' : 'Add photo'}
+                </button>
+                {profilePic && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveProfilePic}
+                    className="smooth-ui inline-flex items-center justify-center gap-1 rounded-xl border border-rose-500/25 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-medium text-rose-500 hover:bg-rose-500/20"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="py-1.5">
+              <div className="flex items-center justify-between px-4 py-2.5 text-[var(--text-secondary)]">
+                <div className="flex items-center gap-3">
+                  <UserIcon className="h-4 w-4 text-[var(--text-muted)]" />
+                  <span className="font-medium">My Role</span>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                    isSuperAdmin
+                      ? 'border-amber-400/35 bg-amber-500/15 text-amber-300'
+                      : canUploadAndEmbed
+                        ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
+                        : 'border-[var(--glass-border-strong)] bg-white/5 text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {isSuperAdmin ? (
+                    <Crown className="h-3 w-3 text-amber-400" />
+                  ) : canUploadAndEmbed ? (
+                    <ShieldCheck className="h-3 w-3 text-emerald-400" />
+                  ) : (
+                    <UserIcon className="h-3 w-3" />
+                  )}
+                  {isSuperAdmin
+                    ? 'Super Admin'
+                    : canUploadAndEmbed
+                      ? 'Admin'
+                      : 'Employee'}
+                </span>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setRoleInfoOpen(false)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                onClick={() => {
+                  setSidebarTab('chats');
+                  setSidebarOpen(true);
+                  setRoleInfoOpen(false);
+                }}
+                className="smooth-ui flex w-full items-center gap-3 px-4 py-2.5 text-left text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]"
               >
-                <X className="h-3.5 w-3.5" />
+                <MessageSquare className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Conversations ({conversations.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSidebarTab('docs');
+                  setSidebarOpen(true);
+                  setRoleInfoOpen(false);
+                }}
+                className="smooth-ui flex w-full items-center gap-3 px-4 py-2.5 text-left text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]"
+              >
+                <FileText className="h-4 w-4 text-[var(--text-muted)]" />
+                <span>Knowledge Base ({documents.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const order: StudioTheme[] = ['system', 'dark', 'light'];
+                  const next =
+                    order[(order.indexOf(theme) + 1) % order.length];
+                  onChangeTheme(next);
+                }}
+                className="smooth-ui flex w-full items-center justify-between px-4 py-2.5 text-left text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]"
+              >
+                <div className="flex items-center gap-3">
+                  <Palette className="h-4 w-4 text-[var(--text-muted)]" />
+                  <span>Theme</span>
+                </div>
+                <span className="font-mono-meta text-[10px] text-orange-400">
+                  {THEME_LABELS[theme]}
+                </span>
+              </button>
+
+              {canManageUsers && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRoleInfoOpen(false);
+                    setUsersModalOpen(true);
+                  }}
+                  className="smooth-ui flex w-full items-center justify-between px-4 py-2.5 text-left text-[var(--text-secondary)] hover:bg-white/5 hover:text-amber-300"
+                >
+                  <div className="flex items-center gap-3">
+                    <Users className="h-4 w-4 text-amber-400" />
+                    <span>Manage Users</span>
+                  </div>
+                  <span className="font-mono-meta rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[10px] text-amber-300">
+                    {rbacUsers.length}
+                  </span>
+                </button>
+              )}
+
+              <div className="my-1.5 border-t border-[var(--glass-border)]" />
+
+              <button
+                type="button"
+                onClick={onLogout}
+                className="smooth-ui flex w-full items-center gap-3 px-4 py-2.5 text-left font-medium text-rose-400 hover:bg-rose-500/10"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Logout</span>
               </button>
             </div>
-            <p className="font-mono-meta truncate text-[11px] text-[var(--text-secondary)]">
-              {user.email}
-            </p>
-            <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
-              {canUploadAndEmbed
-                ? 'Admin access: Upload, embed, delete documents & chat.'
-                : 'Employee access: Search company documents & private chat.'}
-            </p>
           </div>
         )}
 
@@ -1088,15 +1507,6 @@ export function WorkspacePage({
                         PDF, DOCX, TXT, CSV • Max 20MB
                       </p>
                     </div>
-                  </div>
-
-                  <div className="glass-surface mb-3 flex items-start gap-2 rounded-xl p-2.5 text-[11px] text-[var(--text-muted)]">
-                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                    <span>
-                      {isSuperAdmin
-                        ? 'Super Admin: Full upload, embed, delete & user management.'
-                        : 'Admin: Upload, embed & delete company documents.'}
-                    </span>
                   </div>
                 </>
               ) : (

@@ -14,6 +14,7 @@ import type { UserRole } from '../api/client';
 export interface RbacUserEntry {
   id: string;
   email: string;
+  name?: string | null;
   role: UserRole;
 }
 
@@ -22,7 +23,7 @@ interface RbacUsersModalProps {
   currentUserEmail: string;
   users: RbacUserEntry[];
   onClose: () => void;
-  onAddUser: (email: string, password: string, role: UserRole) => void;
+  onAddUser: (email: string, password: string, role: UserRole, name?: string) => void;
   onUpdateRole: (id: string, role: UserRole) => void;
   onRemoveUser: (id: string) => void;
 }
@@ -54,6 +55,7 @@ export function RbacUsersModal({
   onUpdateRole,
   onRemoveUser,
 }: RbacUsersModalProps) {
+  const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [newRole, setNewRole] = useState<UserRole>('employee');
@@ -115,7 +117,8 @@ export function RbacUsersModal({
     e.preventDefault();
     const trimmed = newEmail.trim().toLowerCase();
     if (!trimmed || newPassword.length < 8) return;
-    onAddUser(trimmed, newPassword, newRole);
+    onAddUser(trimmed, newPassword, newRole, newName.trim() || undefined);
+    setNewName('');
     setNewEmail('');
     setNewPassword('');
     setNewRole('employee');
@@ -148,6 +151,20 @@ export function RbacUsersModal({
             onSubmit={handleSubmit}
             className="glass-surface flex flex-wrap items-end gap-2.5 rounded-2xl p-4"
           >
+            <div className="min-w-[140px] flex-1 space-y-1">
+              <label className="block font-semibold text-[var(--text-secondary)]">
+                Name
+              </label>
+              <input
+                type="text"
+                maxLength={120}
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Full name"
+                className="glass-surface w-full rounded-xl px-3 py-2 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-orange-500/60 focus:outline-none"
+              />
+            </div>
+
             <div className="min-w-[180px] flex-1 space-y-1">
               <label className="block font-semibold text-[var(--text-secondary)]">
                 Add User Email
@@ -244,7 +261,7 @@ export function RbacUsersModal({
                           <User className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                         )}
                         <span className="font-mono-meta font-medium text-[var(--text-primary)]">
-                          {entry.email}
+                          {entry.name ? `${entry.name} (${entry.email})` : entry.email}
                         </span>
                         {isSelf && (
                           <span className="rounded-md bg-orange-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-orange-300">
@@ -310,61 +327,6 @@ export function RbacUsersModal({
                   );
                 })
               )}
-            </div>
-          </div>
-
-          {/* Permissions Matrix */}
-          <div className="space-y-2">
-            <div className="font-semibold text-[var(--text-secondary)]">
-              RBAC Permissions Matrix
-            </div>
-            <div className="glass-surface overflow-hidden rounded-2xl">
-              <table className="w-full text-left text-[11px]">
-                <thead className="border-b border-[var(--glass-border)] bg-white/5 text-[var(--text-secondary)]">
-                  <tr>
-                    <th className="px-3 py-2">Capability</th>
-                    <th className="px-3 py-2 text-amber-300">Super Admin</th>
-                    <th className="px-3 py-2 text-emerald-300">Admin</th>
-                    <th className="px-3 py-2 text-[var(--text-secondary)]">
-                      Employee
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--glass-border)] text-[var(--text-muted)]">
-                  <tr>
-                    <td className="px-3 py-2 text-[var(--text-primary)]">
-                      Chat &amp; Search Documents
-                    </td>
-                    <td className="px-3 py-2 text-emerald-400">Yes</td>
-                    <td className="px-3 py-2 text-emerald-400">Yes</td>
-                    <td className="px-3 py-2 text-emerald-400">Yes</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 text-[var(--text-primary)]">
-                      Upload &amp; Embed Documents
-                    </td>
-                    <td className="px-3 py-2 text-emerald-400">Yes</td>
-                    <td className="px-3 py-2 text-emerald-400">Yes</td>
-                    <td className="px-3 py-2 text-rose-400">No</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 text-[var(--text-primary)]">
-                      Delete Documents
-                    </td>
-                    <td className="px-3 py-2 text-emerald-400">Yes</td>
-                    <td className="px-3 py-2 text-emerald-400">Yes</td>
-                    <td className="px-3 py-2 text-rose-400">No</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 text-[var(--text-primary)]">
-                      Manage Users &amp; Roles
-                    </td>
-                    <td className="px-3 py-2 text-emerald-400">Yes</td>
-                    <td className="px-3 py-2 text-rose-400">No</td>
-                    <td className="px-3 py-2 text-rose-400">No</td>
-                  </tr>
-                </tbody>
-              </table>
             </div>
           </div>
         </div>
