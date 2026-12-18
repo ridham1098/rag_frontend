@@ -30,21 +30,15 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   };
 
   return (
-    <div
-      className="flex min-h-screen w-full flex-1 items-center justify-center p-4 sm:p-8"
-      style={{
-        background: '#050507',
-      }}
-    >
-      <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-3xl border border-white/10 bg-[#0b0709] shadow-2xl lg:grid-cols-12">
-        {/* Left Crimson Showcase Panel */}
-        <div
-          className="relative flex flex-col justify-between gap-8 overflow-hidden p-6 text-white sm:p-10 lg:col-span-6 lg:rounded-r-[44px]"
-          style={{
-            background:
-              'linear-gradient(145deg, #b91c3c 0%, #881337 38%, #3b0a16 82%, #17060a 100%)',
-          }}
-        >
+    <div className="grid min-h-screen w-full flex-1 grid-cols-1 bg-[#080305] lg:grid-cols-12">
+      {/* Left Crimson Showcase Panel */}
+      <div
+        className="relative flex flex-col justify-between gap-8 overflow-hidden p-6 text-white sm:p-10 lg:col-span-6 lg:rounded-r-[56px] lg:p-12"
+        style={{
+          background:
+            'radial-gradient(circle at 15% 20%, rgba(244, 63, 94, 0.35), transparent 45%), linear-gradient(145deg, #c81e46 0%, #881337 38%, #3f0917 82%, #18050a 100%)',
+        }}
+      >
           {/* Subtle dot grid overlay */}
           <div
             aria-hidden="true"
@@ -155,7 +149,13 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
         </div>
 
         {/* Right Sign In Panel */}
-        <div className="flex items-center justify-center bg-[#0b0709] p-6 sm:p-10 lg:col-span-6">
+        <div
+          className="flex items-center justify-center p-6 sm:p-10 lg:col-span-6 lg:p-12"
+          style={{
+            background:
+              'radial-gradient(circle at 92% 45%, rgba(190, 18, 60, 0.24), transparent 52%), radial-gradient(circle at 0% 50%, rgba(159, 18, 57, 0.16), transparent 42%), #080305',
+          }}
+        >
           <div className="w-full max-w-sm space-y-6">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-rose-400">
@@ -238,7 +238,6 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             </form>
           </div>
         </div>
-      </div>
     </div>
   );
 }
