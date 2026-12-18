@@ -8,8 +8,6 @@ interface AuthPageProps {
 }
 
 export function AuthPage({ onAuthenticated }: AuthPageProps) {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,10 +18,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
     setError(null);
     setLoading(true);
     try {
-      const user =
-        mode === 'signin'
-          ? await api.login(email.trim(), password)
-          : await api.register(email.trim(), password, name.trim() || undefined);
+      const user = await api.login(email.trim(), password);
       const role = user.role ?? resolveRoleForEmail(user.email);
       onAuthenticated({ ...user, role }, false);
     } catch (err) {
@@ -80,44 +75,11 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
         <div className="flex items-center justify-center p-6 sm:p-10">
           <div className="w-full max-w-sm space-y-6">
             <div>
-              <div className="glass-surface mb-5 flex rounded-xl p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('signin');
-                    setError(null);
-                  }}
-                  className={`smooth-ui flex-1 rounded-lg py-2 text-xs font-semibold ${
-                    mode === 'signin'
-                      ? 'primary-gradient text-white shadow-md'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('signup');
-                    setError(null);
-                  }}
-                  className={`smooth-ui flex-1 rounded-lg py-2 text-xs font-semibold ${
-                    mode === 'signup'
-                      ? 'primary-gradient text-white shadow-md'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  Create Account
-                </button>
-              </div>
-
               <h2 className="text-xl font-bold text-[var(--text-primary)]">
-                {mode === 'signin' ? 'Welcome back' : 'Create your account'}
+                Welcome back
               </h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
-                {mode === 'signin'
-                  ? 'Sign in with your email and password to open DocuMind AI.'
-                  : 'Register a new account to start searching your knowledge base.'}
+                Sign in with your email and password to open DocuMind AI.
               </p>
             </div>
 
@@ -128,21 +90,6 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === 'signup' && (
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)]">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={120}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name (optional)"
-                    className="glass-surface smooth-ui w-full rounded-xl px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-orange-500/60 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
-                  />
-                </div>
-              )}
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-[var(--text-secondary)]">
@@ -183,19 +130,15 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
                 disabled={loading}
                 className="primary-gradient smooth-ui flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 hover:opacity-95 disabled:opacity-60"
               >
-                {loading
-                  ? 'Please wait...'
-                  : mode === 'signin'
-                    ? 'Sign In & Open Workspace'
-                    : 'Create Account & Start'}
+                {loading ? 'Please wait...' : 'Sign In & Open Workspace'}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
 
             <div className="space-y-2 border-t border-[var(--glass-border)] pt-4 text-center">
               <p className="text-[11px] text-[var(--text-muted)]">
-                New accounts default to <span className="text-[var(--text-secondary)]">Employee</span>. Super Admin (
-                <span className="text-amber-400">{SUPER_ADMIN_EMAIL}</span>) manages roles.
+                Accounts are provisioned by your Super Admin (
+                <span className="text-amber-400">{SUPER_ADMIN_EMAIL}</span>).
               </p>
               <button
                 type="button"

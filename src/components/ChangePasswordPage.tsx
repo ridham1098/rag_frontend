@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { KeyRound, LogOut, ShieldAlert } from 'lucide-react';
+import { LockKeyhole, LogOut, ShieldAlert } from 'lucide-react';
 import { api, type AuthUser } from '../api/client';
 
 interface ChangePasswordPageProps {
@@ -61,7 +61,7 @@ export function ChangePasswordPage({
         <div className="mb-5 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="primary-gradient flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-md shadow-orange-500/20">
-              <KeyRound className="h-5 w-5" />
+              <LockKeyhole className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-base font-bold text-[var(--text-primary)]">
