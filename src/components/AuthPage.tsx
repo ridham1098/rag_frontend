@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, Flame, Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { api, type AuthUser } from '../api/client';
-import { resolveRoleForEmail, SUPER_ADMIN_EMAIL } from '../utils/rbac';
+import { resolveRoleForEmail } from '../utils/rbac';
 
 interface AuthPageProps {
   onAuthenticated: (user: AuthUser, demoMode?: boolean) => void;
@@ -134,29 +134,6 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
-
-            <div className="space-y-2 border-t border-[var(--glass-border)] pt-4 text-center">
-              <p className="text-[11px] text-[var(--text-muted)]">
-                Accounts are provisioned by your Super Admin (
-                <span className="text-amber-400">{SUPER_ADMIN_EMAIL}</span>).
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  onAuthenticated(
-                    {
-                      id: 'demo-user',
-                      email: SUPER_ADMIN_EMAIL,
-                      role: 'super_admin',
-                    },
-                    true,
-                  )
-                }
-                className="smooth-ui text-xs font-medium text-orange-400 hover:text-orange-300"
-              >
-                Preview Inner Workspace UI without backend login →
-              </button>
-            </div>
           </div>
         </div>
       </div>
