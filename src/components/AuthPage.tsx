@@ -30,8 +30,13 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center p-4 sm:p-8">
-      <div className="grid w-full grid-cols-1 overflow-hidden rounded-3xl border border-white/10 bg-[#0b0709] shadow-2xl lg:grid-cols-12">
+    <div
+      className="flex min-h-screen w-full flex-1 items-center justify-center p-4 sm:p-8"
+      style={{
+        background: '#050507',
+      }}
+    >
+      <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-3xl border border-white/10 bg-[#0b0709] shadow-2xl lg:grid-cols-12">
         {/* Left Crimson Showcase Panel */}
         <div
           className="relative flex flex-col justify-between gap-8 overflow-hidden p-6 text-white sm:p-10 lg:col-span-6 lg:rounded-r-[44px]"
