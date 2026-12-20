@@ -76,9 +76,9 @@ export function App() {
       .finally(() => setCheckingSession(false));
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (getStoredToken()) {
-      api.logout().catch(() => undefined);
+      await api.logout().catch(() => undefined);
     }
     setStoredToken(null);
     setUser(null);

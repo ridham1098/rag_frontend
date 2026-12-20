@@ -173,19 +173,27 @@ export const api = {
     });
   },
 
-  changePassword(currentPassword: string, newPassword: string) {
-    return request<{ message: string; user: AuthUser }>(
-      '/auth/change-password',
-      {
-        method: 'POST',
-        body: JSON.stringify({ currentPassword, newPassword }),
-      },
-    );
+  async changePassword(currentPassword: string, newPassword: string) {
+    const data = await request<{
+      message: string;
+      accessToken?: string;
+      user: AuthUser;
+    }>('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+
+    if (data.accessToken) {
+      setStoredToken(data.accessToken);
+    }
+
+    return data;
   },
 
   logout() {
     return request<{ message: string }>('/auth/logout', {
       method: 'POST',
+      keepalive: true,
     });
   },
 
