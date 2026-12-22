@@ -16,6 +16,7 @@ import {
   Camera,
   Check,
   ChevronRight,
+  Copy,
   Crown,
   FileText,
   Flame,
@@ -220,6 +221,23 @@ export function WorkspacePage({
   const [sidebarTab, setSidebarTab] = useState<'chats' | 'docs'>('chats');
   const [isDragging, setIsDragging] = useState(false);
 
+  const [systemPrefersDark, setSystemPrefersDark] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : true,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  const isDark =
+    theme === 'dark' || (theme === 'system' && systemPrefersDark);
+
   const [documents, setDocuments] = useState<DocumentItem[]>(
     demoMode ? DEMO_DOCS : [],
   );
@@ -249,6 +267,19 @@ export function WorkspacePage({
   const [expandedChunkByKey, setExpandedChunkByKey] = useState<
     Record<string, boolean>
   >({});
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+
+  const handleCopyMessage = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMsgId(id);
+      window.setTimeout(() => {
+        setCopiedMsgId((prev) => (prev === id ? null : prev));
+      }, 1500);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -920,7 +951,11 @@ export function WorkspacePage({
     : [];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-white">
+    <div
+      className={`smooth-ui flex min-h-0 flex-1 flex-col ${
+        isDark ? 'bg-[#020617]' : 'bg-white'
+      }`}
+    >
       {/* Top Header */}
       <header className="glass-surface-strong flex shrink-0 flex-wrap items-center justify-between gap-3 border-x-0 border-t-0 px-4 py-2.5">
         <div className="flex items-center gap-3">
@@ -1526,9 +1561,6 @@ export function WorkspacePage({
                       <p className="text-xs font-semibold text-[var(--text-primary)]">
                         {uploading ? 'Uploading & Indexing...' : 'Drop file or click to Upload'}
                       </p>
-                      <p className="font-mono-meta mt-0.5 text-[10px] text-[var(--text-muted)]">
-                        PDF, DOCX, TXT, CSV • Max 20MB
-                      </p>
                     </div>
                   </div>
                 </>
@@ -1615,26 +1647,45 @@ export function WorkspacePage({
         </aside>
         </div>
 
-        {/* Zone 3: Main Chat Canvas (Right Floating Blue & White Panel) */}
+        {/* Zone 3: Main Chat Canvas (Theme-Aware Light Blue-White / Dark Midnight) */}
         <main
-          className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-blue-200/80 bg-gradient-to-br from-[#eff6ff] via-white to-[#dbeafe] text-slate-900 shadow-2xl shadow-blue-900/15"
+          className={`smooth-ui relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border shadow-2xl ${
+            isDark
+              ? 'border-blue-900/60 bg-gradient-to-br from-[#050c1f] via-[#0a1428] to-[#060b18] text-slate-100 shadow-black/60'
+              : 'border-blue-200/80 bg-gradient-to-br from-[#eff6ff] via-white to-[#dbeafe] text-slate-900 shadow-blue-900/15'
+          }`}
           style={
-            {
-              '--bg-base': '#dbeafe',
-              '--text-primary': '#0f172a',
-              '--text-secondary': '#1e3a8a',
-              '--text-muted': '#475569',
-              '--glass-bg': 'rgba(255, 255, 255, 0.86)',
-              '--glass-bg-strong': 'rgba(255, 255, 255, 0.96)',
-              '--glass-border': 'rgba(59, 130, 246, 0.22)',
-              '--glass-border-strong': 'rgba(37, 99, 235, 0.35)',
-            } as CSSProperties
+            (isDark
+              ? {
+                  '--bg-base': '#060b18',
+                  '--text-primary': '#f8fafc',
+                  '--text-secondary': '#cbd5e1',
+                  '--text-muted': '#94a3b8',
+                  '--glass-bg': 'rgba(15, 23, 42, 0.78)',
+                  '--glass-bg-strong': 'rgba(10, 20, 40, 0.92)',
+                  '--glass-border': 'rgba(59, 130, 246, 0.25)',
+                  '--glass-border-strong': 'rgba(96, 165, 250, 0.4)',
+                }
+              : {
+                  '--bg-base': '#dbeafe',
+                  '--text-primary': '#0f172a',
+                  '--text-secondary': '#1e3a8a',
+                  '--text-muted': '#475569',
+                  '--glass-bg': 'rgba(255, 255, 255, 0.86)',
+                  '--glass-bg-strong': 'rgba(255, 255, 255, 0.96)',
+                  '--glass-border': 'rgba(59, 130, 246, 0.22)',
+                  '--glass-border-strong': 'rgba(37, 99, 235, 0.35)',
+                }) as CSSProperties
           }
         >
           {/* Top Scroll Fade-Out Mask */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-[#eff6ff] via-[#eff6ff]/75 to-transparent"
+            className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b to-transparent ${
+              isDark
+                ? 'from-[#050c1f] via-[#050c1f]/75'
+                : 'from-[#eff6ff] via-[#eff6ff]/75'
+            }`}
           />
 
           <div
@@ -1707,7 +1758,11 @@ export function WorkspacePage({
                                           setInspectorMsgId(msg.id);
                                           setHighlightedCitation(num);
                                         }}
-                                        className="font-mono-meta mx-0.5 inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.2 text-[11px] font-semibold text-blue-800 transition hover:border-blue-400 hover:bg-blue-100"
+                                        className={`font-mono-meta mx-0.5 inline-flex items-center rounded-md border px-1.5 py-0.2 text-[11px] font-semibold transition ${
+                                          isDark
+                                            ? 'border-blue-500/40 bg-blue-900/50 text-blue-200 hover:border-blue-400 hover:bg-blue-800/70'
+                                            : 'border-blue-200 bg-blue-50 text-blue-800 hover:border-blue-400 hover:bg-blue-100'
+                                        }`}
                                       >
                                         [{num}]
                                       </button>
@@ -1718,7 +1773,11 @@ export function WorkspacePage({
                                       href={href}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="font-medium text-blue-700 underline hover:text-blue-900"
+                                      className={`font-medium underline ${
+                                        isDark
+                                          ? 'text-blue-400 hover:text-blue-200'
+                                          : 'text-blue-700 hover:text-blue-900'
+                                      }`}
                                     >
                                       {children}
                                     </a>
@@ -1747,12 +1806,16 @@ export function WorkspacePage({
                                 className={`smooth-ui inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
                                   isInspected
                                     ? 'border-blue-700 bg-blue-900 text-white shadow-sm'
-                                    : 'border-blue-200 bg-blue-50/80 text-blue-900 hover:border-blue-400 hover:bg-blue-100'
+                                    : isDark
+                                      ? 'border-blue-500/35 bg-blue-950/60 text-blue-200 hover:border-blue-400 hover:bg-blue-900/60'
+                                      : 'border-blue-200 bg-blue-50/80 text-blue-900 hover:border-blue-400 hover:bg-blue-100'
                                 }`}
                               >
                                 <FileText
                                   className={`h-3.5 w-3.5 ${
-                                    isInspected ? 'text-blue-200' : 'text-blue-700'
+                                    isInspected || isDark
+                                      ? 'text-blue-300'
+                                      : 'text-blue-700'
                                   }`}
                                 />
                                 <span>Sources</span>
@@ -1760,7 +1823,9 @@ export function WorkspacePage({
                                   className={`font-mono-meta rounded-full px-1.5 py-0.2 text-[10px] ${
                                     isInspected
                                       ? 'bg-blue-700 text-white'
-                                      : 'bg-blue-200/70 text-blue-900'
+                                      : isDark
+                                        ? 'bg-blue-900/80 text-blue-200'
+                                        : 'bg-blue-200/70 text-blue-900'
                                   }`}
                                 >
                                   {msg.sources?.length ?? 0}
@@ -1771,10 +1836,31 @@ export function WorkspacePage({
                           )}
                         </div>
                       ) : (
-                        <div className="max-w-xl rounded-2xl rounded-tr-md bg-gradient-to-br from-blue-900 to-blue-700 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-blue-900/20">
-                          <p className="whitespace-pre-wrap break-words">
-                            {msg.content}
-                          </p>
+                        <div className="group flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyMessage(msg.id, msg.content)}
+                            title={copiedMsgId === msg.id ? 'Copied!' : 'Copy message'}
+                            aria-label="Copy message"
+                            className={`smooth-ui flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
+                              copiedMsgId === msg.id
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-700 opacity-100'
+                                : isDark
+                                  ? 'border-blue-500/40 bg-blue-950/80 text-blue-300 opacity-0 shadow-sm hover:border-blue-400 hover:bg-blue-900 group-hover:opacity-100'
+                                  : 'border-blue-200 bg-white/90 text-blue-800 opacity-0 shadow-sm hover:border-blue-400 hover:bg-blue-50 group-hover:opacity-100'
+                            }`}
+                          >
+                            {copiedMsgId === msg.id ? (
+                              <Check className="h-3.5 w-3.5" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <div className="max-w-xl rounded-2xl rounded-tr-md bg-gradient-to-br from-blue-900 to-blue-700 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-blue-900/20">
+                            <p className="whitespace-pre-wrap break-words">
+                              {msg.content}
+                            </p>
+                          </div>
                         </div>
                       )}
                     </div>

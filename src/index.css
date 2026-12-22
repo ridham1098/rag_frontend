@@ -161,6 +161,195 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes float-badge {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes gradient-run {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-float-1 {
+  animation: float-badge 5s ease-in-out infinite;
+}
+
+.animate-float-2 {
+  animation: float-badge 6.2s ease-in-out infinite;
+  animation-delay: -1.4s;
+}
+
+.animate-float-3 {
+  animation: float-badge 5.6s ease-in-out infinite;
+  animation-delay: -2.8s;
+}
+
+.animate-float-4 {
+  animation: float-badge 6.8s ease-in-out infinite;
+  animation-delay: -0.7s;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 7s ease-in-out infinite;
+}
+
+.animate-gradient-run {
+  background-size: 200% 200%;
+  animation: gradient-run 10s ease infinite;
+}
+
+@keyframes demo-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes progress-sweep {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.animate-demo-in {
+  animation: demo-in 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-progress-sweep {
+  animation: progress-sweep 4.6s linear infinite;
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes wave-bar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 14s linear infinite;
+}
+
+.animate-orbit-counter {
+  animation: orbit-spin 14s linear infinite reverse;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-spin 20s linear infinite reverse;
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 10;
+  animation: dash-flow 1.4s linear infinite;
+}
+
+.animate-wave-bar {
+  transform-origin: bottom;
+  animation: wave-bar 1.3s ease-in-out infinite;
+}
+
+@keyframes scan-beam {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(420%);
+  }
+}
+
+.animate-scan-beam {
+  animation: scan-beam 3.4s ease-in-out infinite;
+}
+
+@keyframes arc-travel {
+  0% {
+    transform: rotate(0deg) translateY(-104px) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(180deg) translateY(-104px) rotate(-180deg);
+    opacity: 0;
+  }
+}
+
+.animate-arc-1 {
+  animation: arc-travel 8s linear infinite;
+  animation-delay: 0s;
+}
+
+.animate-arc-2 {
+  animation: arc-travel 8s linear infinite;
+  animation-delay: -2s;
+}
+
+.animate-arc-3 {
+  animation: arc-travel 8s linear infinite;
+  animation-delay: -4s;
+}
+
+.animate-arc-4 {
+  animation: arc-travel 8s linear infinite;
+  animation-delay: -6s;
+}
+
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
