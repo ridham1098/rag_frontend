@@ -34,15 +34,15 @@ const ROLE_META: Record<
 > = {
   super_admin: {
     label: 'Super Admin',
-    badgeClass: 'border-amber-400/40 bg-amber-500/15 text-amber-300',
+    badgeClass: 'border-black bg-black text-white',
   },
   admin: {
     label: 'Admin',
-    badgeClass: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300',
+    badgeClass: 'border-slate-300 bg-slate-100 text-slate-900',
   },
   employee: {
     label: 'Employee',
-    badgeClass: 'border-[var(--glass-border-strong)] bg-white/5 text-[var(--text-secondary)]',
+    badgeClass: 'border-slate-200 bg-white text-slate-600',
   },
 };
 
@@ -125,20 +125,26 @@ export function RbacUsersModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="glass-surface-strong w-full max-w-2xl overflow-hidden rounded-3xl shadow-2xl">
+    <div
+      onClick={handleClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-300/80 bg-slate-100 text-slate-900 shadow-2xl"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--glass-border)] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-slate-300/70 bg-slate-200/60 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <Crown className="h-4 w-4 text-amber-400" />
-            <h2 className="text-sm font-bold text-[var(--text-primary)]">
+            <Crown className="h-4 w-4 text-black" />
+            <h2 className="text-sm font-bold text-black">
               Role &amp; User Management (Super Admin)
             </h2>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            className="smooth-ui rounded-lg p-1 text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)]"
+            className="smooth-ui rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-black active:bg-slate-200"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -149,10 +155,10 @@ export function RbacUsersModal({
           {/* Add User Form */}
           <form
             onSubmit={handleSubmit}
-            className="glass-surface flex flex-wrap items-end gap-2.5 rounded-2xl p-4"
+            className="flex flex-wrap items-end gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-4"
           >
             <div className="min-w-[140px] flex-1 space-y-1">
-              <label className="block font-semibold text-[var(--text-secondary)]">
+              <label className="block font-semibold text-slate-800">
                 Name
               </label>
               <input
@@ -161,12 +167,12 @@ export function RbacUsersModal({
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Full name"
-                className="glass-surface w-full rounded-xl px-3 py-2 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-orange-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-black placeholder-slate-400 focus:border-black focus:outline-none"
               />
             </div>
 
             <div className="min-w-[180px] flex-1 space-y-1">
-              <label className="block font-semibold text-[var(--text-secondary)]">
+              <label className="block font-semibold text-slate-800">
                 Add User Email
               </label>
               <input
@@ -175,12 +181,12 @@ export function RbacUsersModal({
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 placeholder="employee@company.com"
-                className="glass-surface w-full rounded-xl px-3 py-2 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-orange-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-black placeholder-slate-400 focus:border-black focus:outline-none"
               />
             </div>
 
             <div className="min-w-[150px] flex-1 space-y-1">
-              <label className="block font-semibold text-[var(--text-secondary)]">
+              <label className="block font-semibold text-slate-800">
                 Temporary Password
               </label>
               <input
@@ -190,18 +196,18 @@ export function RbacUsersModal({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Min 8 characters"
-                className="glass-surface w-full rounded-xl px-3 py-2 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-orange-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-black placeholder-slate-400 focus:border-black focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block font-semibold text-[var(--text-secondary)]">
+              <label className="block font-semibold text-slate-800">
                 Role
               </label>
               <select
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value as UserRole)}
-                className="glass-surface rounded-xl px-2.5 py-2 text-[var(--text-primary)] focus:border-orange-500/60 focus:outline-none"
+                className="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-black focus:border-black focus:outline-none"
               >
                 <option value="employee">Employee (No Control)</option>
                 <option value="admin">Admin (Upload &amp; Embed)</option>
@@ -211,7 +217,7 @@ export function RbacUsersModal({
 
             <button
               type="submit"
-              className="primary-gradient smooth-ui inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-semibold text-white shadow-md shadow-orange-500/20 hover:opacity-95"
+              className="smooth-ui inline-flex items-center gap-1.5 rounded-xl bg-black px-3.5 py-2 font-semibold text-white shadow-md hover:bg-slate-800 active:scale-[0.98] active:bg-slate-900"
             >
               <UserPlus className="h-3.5 w-3.5" />
               Add User
@@ -221,24 +227,24 @@ export function RbacUsersModal({
           {/* Searchable Users List */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-semibold text-[var(--text-secondary)]">
+              <div className="font-semibold text-slate-800">
                 Team Members ({filteredUsers.length} / {users.length})
               </div>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search email or role..."
-                  className="glass-surface rounded-xl py-1.5 pl-8 pr-3 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-orange-500/60 focus:outline-none"
+                  className="rounded-xl border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-black placeholder-slate-400 focus:border-black focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="glass-surface divide-y divide-[var(--glass-border)] rounded-2xl">
+            <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
               {filteredUsers.length === 0 ? (
-                <div className="px-4 py-6 text-center text-[var(--text-muted)]">
+                <div className="px-4 py-6 text-center text-slate-500">
                   No matching team members.
                 </div>
               ) : (
@@ -250,21 +256,21 @@ export function RbacUsersModal({
                   return (
                     <div
                       key={entry.id}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5"
+                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 hover:bg-slate-50"
                     >
                       <div className="flex items-center gap-2">
                         {entry.role === 'super_admin' ? (
-                          <Crown className="h-3.5 w-3.5 text-amber-400" />
+                          <Crown className="h-3.5 w-3.5 text-black" />
                         ) : entry.role === 'admin' ? (
-                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                          <ShieldCheck className="h-3.5 w-3.5 text-slate-700" />
                         ) : (
-                          <User className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                          <User className="h-3.5 w-3.5 text-slate-400" />
                         )}
-                        <span className="font-mono-meta font-medium text-[var(--text-primary)]">
+                        <span className="font-mono-meta font-medium text-black">
                           {entry.name ? `${entry.name} (${entry.email})` : entry.email}
                         </span>
                         {isSelf && (
-                          <span className="rounded-md bg-orange-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-orange-300">
+                          <span className="rounded-md border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-black">
                             You
                           </span>
                         )}
@@ -286,7 +292,7 @@ export function RbacUsersModal({
                               entry.role,
                             )
                           }
-                          className="glass-surface rounded-lg px-2 py-1 text-[var(--text-primary)] focus:outline-none disabled:opacity-50"
+                          className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-black focus:border-black focus:outline-none disabled:opacity-50"
                         >
                           <option value="employee">Employee</option>
                           <option value="admin">Admin</option>
@@ -297,7 +303,7 @@ export function RbacUsersModal({
                             <button
                               type="button"
                               onClick={() => handleConfirmRole(entry.id)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-emerald-500"
+                              className="inline-flex items-center gap-1 rounded-lg bg-black px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-800"
                             >
                               <Check className="h-3 w-3" />
                               Confirm
@@ -305,7 +311,7 @@ export function RbacUsersModal({
                             <button
                               type="button"
                               onClick={() => handleCancelRole(entry.id)}
-                              className="glass-surface rounded-lg px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100 hover:text-black"
                             >
                               Cancel
                             </button>
@@ -315,7 +321,7 @@ export function RbacUsersModal({
                           type="button"
                           disabled={isSelf}
                           onClick={() => onRemoveUser(entry.id)}
-                          className="rounded-lg p-1 text-[var(--text-muted)] transition hover:bg-rose-500/15 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="rounded-lg p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
                           title={
                             isSelf ? 'Cannot remove active user' : 'Remove user'
                           }

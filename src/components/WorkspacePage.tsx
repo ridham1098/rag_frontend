@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type CSSProperties,
   type DragEvent,
   type FormEvent,
   type KeyboardEvent,
@@ -254,6 +255,7 @@ export function WorkspacePage({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
+  const inspectorRef = useRef<HTMLElement | null>(null);
   const profilePicInputRef = useRef<HTMLInputElement | null>(null);
   const [profileName, setProfileName] = useState<string | null>(
     user.name ?? null,
@@ -404,7 +406,7 @@ export function WorkspacePage({
   };
 
   useEffect(() => {
-    if (!roleInfoOpen && !themeMenuOpen) return;
+    if (!roleInfoOpen && !themeMenuOpen && !inspectorMsgId) return;
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       if (
@@ -421,10 +423,22 @@ export function WorkspacePage({
       ) {
         setThemeMenuOpen(false);
       }
+      if (
+        inspectorMsgId &&
+        inspectorRef.current &&
+        !inspectorRef.current.contains(target) &&
+        !(
+          target instanceof Element &&
+          target.closest('[data-citation-trigger="true"]')
+        )
+      ) {
+        setInspectorMsgId(null);
+        setHighlightedCitation(null);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [roleInfoOpen, themeMenuOpen]);
+  }, [roleInfoOpen, themeMenuOpen, inspectorMsgId]);
 
   useEffect(() => {
     onDocumentsChange(documents);
@@ -906,11 +920,11 @@ export function WorkspacePage({
     : [];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col bg-white">
       {/* Top Header */}
       <header className="glass-surface-strong flex shrink-0 flex-wrap items-center justify-between gap-3 border-x-0 border-t-0 px-4 py-2.5">
         <div className="flex items-center gap-3">
-          <div className="primary-gradient flex h-8 w-8 items-center justify-center rounded-xl text-white shadow-md shadow-orange-500/20">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-900 to-blue-600 text-white shadow-md shadow-blue-900/30">
             <Flame className="h-4 w-4" />
           </div>
 
@@ -921,14 +935,14 @@ export function WorkspacePage({
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-md ${
               isSuperAdmin
-                ? 'border-amber-400/35 bg-amber-500/12 text-amber-300'
+                ? 'border-white/90 bg-white text-black shadow-sm'
                 : canUploadAndEmbed
                   ? 'border-emerald-400/35 bg-emerald-500/12 text-emerald-300'
                   : 'border-[var(--glass-border-strong)] bg-white/5 text-[var(--text-secondary)]'
             }`}
           >
             {isSuperAdmin ? (
-              <Crown className="h-3.5 w-3.5 text-amber-400" />
+              <Crown className="h-3.5 w-3.5 text-black" />
             ) : canUploadAndEmbed ? (
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
             ) : (
@@ -971,12 +985,12 @@ export function WorkspacePage({
                     );
                 }
               }}
-              className="smooth-ui inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/12 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/20"
+              className="smooth-ui inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-black px-3 py-1.5 font-semibold text-white shadow-sm hover:border-white hover:bg-white hover:text-black active:scale-[0.98]"
             >
-              <Crown className="h-3.5 w-3.5 text-amber-400" />
+              <Crown className="h-3.5 w-3.5" />
               <Users className="h-3.5 w-3.5" />
               <span>Manage Users</span>
-              <span className="font-mono-meta rounded-full bg-amber-400/20 px-1.5 py-0.2 text-[10px]">
+              <span className="font-mono-meta rounded-full bg-current/15 px-1.5 py-0.2 text-[10px]">
                 {rbacUsers.length}
               </span>
             </button>
@@ -1006,12 +1020,29 @@ export function WorkspacePage({
         </div>
       )}
 
-      {/* 4-Zone Workspace */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      {/* 4-Zone Workspace (Floating Rounded Panels) */}
+      <div className="flex min-h-0 flex-1 gap-2.5 overflow-hidden p-2.5 sm:gap-3 sm:p-3">
+        {/* Left Floating Rounded Panel (Pure Black + Dark Blue Interactive Buttons) */}
+        <div
+          className="flex shrink-0 overflow-hidden rounded-2xl border border-blue-900/60 bg-[#000000] text-blue-50 shadow-2xl shadow-blue-950/35"
+          style={
+            {
+              '--primary-gradient':
+                'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
+              '--text-primary': '#f8fafc',
+              '--text-secondary': '#cbd5e1',
+              '--text-muted': '#94a3b8',
+              '--glass-bg': 'rgba(15, 23, 42, 0.72)',
+              '--glass-bg-strong': 'rgba(2, 6, 23, 0.92)',
+              '--glass-border': 'rgba(59, 130, 246, 0.22)',
+              '--glass-border-strong': 'rgba(59, 130, 246, 0.35)',
+            } as CSSProperties
+          }
+        >
         {/* Zone 1: Slim Left Icon Rail (56px) */}
         <nav
           aria-label="Workspace navigation"
-          className="glass-surface-strong flex w-14 shrink-0 flex-col items-center justify-between border-y-0 border-l-0 py-3"
+          className="flex w-14 shrink-0 flex-col items-center justify-between border-r border-blue-900/40 bg-[#000000] py-3"
         >
           <div className="flex flex-col items-center gap-2">
             <button
@@ -1036,16 +1067,41 @@ export function WorkspacePage({
                 setSidebarOpen(true);
               }}
               title="Conversations"
-              className={`smooth-ui relative flex h-10 w-10 items-center justify-center rounded-xl ${
+              className={`smooth-ui relative flex h-10 w-10 items-center justify-center rounded-xl active:scale-95 ${
                 sidebarOpen && sidebarTab === 'chats'
-                  ? 'bg-orange-500/15 text-orange-400'
-                  : 'text-[var(--text-muted)] hover:bg-white/5 hover:text-[var(--text-primary)]'
+                  ? 'bg-blue-900/50 text-blue-300 hover:bg-blue-800/70 hover:text-blue-100 active:bg-blue-950'
+                  : 'text-slate-400 hover:bg-blue-900/35 hover:text-blue-200 active:bg-blue-950'
               }`}
             >
               {sidebarOpen && sidebarTab === 'chats' && (
-                <span className="primary-gradient absolute -left-2 h-5 w-1 rounded-r-full" />
+                <span className="absolute -left-2 h-5 w-1 rounded-r-full bg-gradient-to-b from-blue-800 to-blue-400" />
               )}
               <MessageSquare className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSidebarTab('docs');
+                setSidebarOpen(true);
+              }}
+              title={`Documents (${documents.length})`}
+              aria-label="Documents"
+              className={`smooth-ui relative flex h-10 w-10 items-center justify-center rounded-xl active:scale-95 ${
+                sidebarOpen && sidebarTab === 'docs'
+                  ? 'bg-blue-900/50 text-blue-300 hover:bg-blue-800/70 hover:text-blue-100 active:bg-blue-950'
+                  : 'text-slate-400 hover:bg-blue-900/35 hover:text-blue-200 active:bg-blue-950'
+              }`}
+            >
+              {sidebarOpen && sidebarTab === 'docs' && (
+                <span className="absolute -left-2 h-5 w-1 rounded-r-full bg-gradient-to-b from-blue-800 to-blue-400" />
+              )}
+              <FileText className="h-4 w-4" />
+              {documents.length > 0 && (
+                <span className="font-mono-meta absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[9px] font-bold text-white shadow-sm">
+                  {documents.length}
+                </span>
+              )}
             </button>
           </div>
 
@@ -1058,10 +1114,10 @@ export function WorkspacePage({
               }}
               title={`Theme: ${THEME_LABELS[theme]}`}
               aria-label="Theme settings"
-              className={`smooth-ui flex h-10 w-10 items-center justify-center rounded-xl ${
+              className={`smooth-ui flex h-10 w-10 items-center justify-center rounded-xl active:scale-95 ${
                 themeMenuOpen
-                  ? 'bg-orange-500/15 text-orange-400'
-                  : 'text-[var(--text-muted)] hover:bg-white/5 hover:text-orange-400'
+                  ? 'bg-blue-900/50 text-blue-300 hover:bg-blue-800/70 hover:text-blue-100'
+                  : 'text-slate-400 hover:bg-blue-900/35 hover:text-blue-200 active:bg-blue-950'
               }`}
             >
               {theme === 'light' ? (
@@ -1083,8 +1139,8 @@ export function WorkspacePage({
               aria-label="Open profile menu"
               className={`smooth-ui flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border text-xs font-bold ${
                 roleInfoOpen
-                  ? 'primary-gradient border-transparent text-white shadow-md shadow-orange-500/25'
-                  : 'glass-surface border-[var(--glass-border-strong)] text-[var(--text-primary)] hover:border-orange-500/50'
+                  ? 'border-blue-500 bg-blue-900 text-white shadow-md shadow-blue-900/35'
+                  : 'border-blue-900/50 bg-blue-950/60 text-white hover:border-blue-500'
               }`}
             >
               {profilePic ? (
@@ -1113,7 +1169,7 @@ export function WorkspacePage({
         {themeMenuOpen && (
           <div
             ref={themeMenuRef}
-            className="glass-surface-strong fixed bottom-16 left-16 z-40 w-52 overflow-hidden rounded-2xl p-1.5 text-xs shadow-2xl"
+            className="glass-surface-strong fixed bottom-[72px] left-[76px] z-40 w-52 overflow-hidden rounded-2xl p-1.5 text-xs shadow-2xl"
           >
             <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Appearance
@@ -1136,7 +1192,7 @@ export function WorkspacePage({
                   }}
                   className={`smooth-ui flex w-full items-center justify-between rounded-xl px-3 py-2 text-left ${
                     active
-                      ? 'bg-orange-500/15 font-semibold text-orange-400'
+                      ? 'bg-blue-900/60 font-semibold text-blue-200'
                       : 'text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -1155,15 +1211,15 @@ export function WorkspacePage({
         {roleInfoOpen && (
           <div
             ref={profileMenuRef}
-            className="glass-surface-strong fixed bottom-3 left-16 z-40 w-72 overflow-hidden rounded-2xl text-xs shadow-2xl"
+            className="fixed bottom-4 left-[76px] z-40 w-72 overflow-hidden rounded-2xl border border-blue-900/60 bg-[#000000] text-xs text-slate-200 shadow-2xl shadow-blue-950/70"
           >
-            <div className="border-b border-[var(--glass-border)] px-4 py-3.5">
+            <div className="border-b border-blue-900/40 px-4 py-3.5">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => profilePicInputRef.current?.click()}
                   title={profilePic ? 'Change profile photo' : 'Add profile photo'}
-                  className="primary-gradient group relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-bold text-white ring-2 ring-orange-500/25 shadow-md shadow-orange-500/20"
+                  className="group relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-900 text-base font-bold text-white ring-2 ring-blue-500/50 shadow-md shadow-blue-950/60"
                 >
                   {profilePic ? (
                     <img
@@ -1191,7 +1247,7 @@ export function WorkspacePage({
                         setEditingName((prev) => !prev);
                       }}
                       title="Edit name"
-                      className="smooth-ui rounded-md p-1 text-[var(--text-muted)] hover:bg-orange-500/10 hover:text-orange-500"
+                      className="smooth-ui rounded-md p-1 text-slate-400 hover:bg-blue-900/50 hover:text-blue-300"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>
@@ -1215,12 +1271,12 @@ export function WorkspacePage({
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
                     placeholder="Display name"
-                    className="glass-surface min-w-0 flex-1 rounded-xl px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-orange-500/60 focus:outline-none"
+                    className="min-w-0 flex-1 rounded-xl border border-blue-900/60 bg-blue-950/30 px-2.5 py-1.5 text-xs text-white focus:border-blue-500 focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={savingName}
-                    className="primary-gradient smooth-ui rounded-xl px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+                    className="smooth-ui rounded-xl bg-blue-900 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-950 disabled:opacity-50"
                   >
                     {savingName ? '...' : 'Save'}
                   </button>
@@ -1238,9 +1294,9 @@ export function WorkspacePage({
                 <button
                   type="button"
                   onClick={() => profilePicInputRef.current?.click()}
-                  className="glass-surface smooth-ui inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-orange-500/40 hover:text-[var(--text-primary)]"
+                  className="smooth-ui inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-blue-900/60 bg-blue-950/40 px-2.5 py-1.5 text-[11px] font-medium text-blue-100 hover:border-blue-600/70 hover:bg-blue-900/50 hover:text-white active:scale-[0.98] active:bg-blue-950"
                 >
-                  <Camera className="h-3 w-3 text-orange-500" />
+                  <Camera className="h-3 w-3 text-blue-400" />
                   {profilePic ? 'Change photo' : 'Add photo'}
                 </button>
                 {profilePic && (
@@ -1265,14 +1321,14 @@ export function WorkspacePage({
                 <span
                   className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                     isSuperAdmin
-                      ? 'border-amber-400/35 bg-amber-500/15 text-amber-300'
+                      ? 'border-blue-400/35 bg-blue-500/15 text-blue-200'
                       : canUploadAndEmbed
                         ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
                         : 'border-[var(--glass-border-strong)] bg-white/5 text-[var(--text-secondary)]'
                   }`}
                 >
                   {isSuperAdmin ? (
-                    <Crown className="h-3 w-3 text-amber-400" />
+                    <Crown className="h-3 w-3 text-blue-400" />
                   ) : canUploadAndEmbed ? (
                     <ShieldCheck className="h-3 w-3 text-emerald-400" />
                   ) : (
@@ -1293,9 +1349,9 @@ export function WorkspacePage({
                   setSidebarOpen(true);
                   setRoleInfoOpen(false);
                 }}
-                className="smooth-ui flex w-full items-center gap-3 px-4 py-2.5 text-left text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]"
+                className="smooth-ui flex w-full items-center gap-3 px-4 py-2.5 text-left text-slate-300 hover:bg-blue-900/35 hover:text-white active:bg-blue-950"
               >
-                <MessageSquare className="h-4 w-4 text-[var(--text-muted)]" />
+                <MessageSquare className="h-4 w-4 text-blue-400/80" />
                 <span>Conversations ({conversations.length})</span>
               </button>
 
@@ -1306,9 +1362,9 @@ export function WorkspacePage({
                   setSidebarOpen(true);
                   setRoleInfoOpen(false);
                 }}
-                className="smooth-ui flex w-full items-center gap-3 px-4 py-2.5 text-left text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]"
+                className="smooth-ui flex w-full items-center gap-3 px-4 py-2.5 text-left text-slate-300 hover:bg-blue-900/35 hover:text-white active:bg-blue-950"
               >
-                <FileText className="h-4 w-4 text-[var(--text-muted)]" />
+                <FileText className="h-4 w-4 text-blue-400/80" />
                 <span>Knowledge Base ({documents.length})</span>
               </button>
 
@@ -1320,13 +1376,13 @@ export function WorkspacePage({
                     order[(order.indexOf(theme) + 1) % order.length];
                   onChangeTheme(next);
                 }}
-                className="smooth-ui flex w-full items-center justify-between px-4 py-2.5 text-left text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]"
+                className="smooth-ui flex w-full items-center justify-between px-4 py-2.5 text-left text-slate-300 hover:bg-blue-900/35 hover:text-white active:bg-blue-950"
               >
                 <div className="flex items-center gap-3">
-                  <Palette className="h-4 w-4 text-[var(--text-muted)]" />
+                  <Palette className="h-4 w-4 text-blue-400/80" />
                   <span>Theme</span>
                 </div>
-                <span className="font-mono-meta text-[10px] text-orange-400">
+                <span className="font-mono-meta text-[10px] text-blue-400">
                   {THEME_LABELS[theme]}
                 </span>
               </button>
@@ -1338,19 +1394,19 @@ export function WorkspacePage({
                     setRoleInfoOpen(false);
                     setUsersModalOpen(true);
                   }}
-                  className="smooth-ui flex w-full items-center justify-between px-4 py-2.5 text-left text-[var(--text-secondary)] hover:bg-white/5 hover:text-amber-300"
+                  className="smooth-ui flex w-full items-center justify-between px-4 py-2.5 text-left text-slate-300 hover:bg-blue-900/35 hover:text-blue-200 active:bg-blue-950"
                 >
                   <div className="flex items-center gap-3">
-                    <Users className="h-4 w-4 text-amber-400" />
+                    <Users className="h-4 w-4 text-blue-400" />
                     <span>Manage Users</span>
                   </div>
-                  <span className="font-mono-meta rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[10px] text-amber-300">
+                  <span className="font-mono-meta rounded-full bg-blue-500/25 px-1.5 py-0.2 text-[10px] text-blue-200">
                     {rbacUsers.length}
                   </span>
                 </button>
               )}
 
-              <div className="my-1.5 border-t border-[var(--glass-border)]" />
+              <div className="my-1.5 border-t border-blue-900/40" />
 
               <button
                 type="button"
@@ -1366,56 +1422,23 @@ export function WorkspacePage({
 
         {/* Zone 2: Collapsible Context Sidebar (290px) */}
         <aside
-          className={`glass-surface smooth-ui flex shrink-0 flex-col overflow-hidden border-y-0 border-l-0 ${
-            sidebarOpen ? 'w-72 md:w-[292px]' : 'w-0 border-r-0 opacity-0'
+          className={`smooth-ui flex shrink-0 flex-col overflow-hidden ${
+            sidebarOpen ? 'w-64 sm:w-72 md:w-[292px]' : 'w-0 opacity-0'
           }`}
         >
-          {/* Segmented Pill Tabs */}
-          <div className="border-b border-[var(--glass-border)] p-3">
-            <div className="glass-surface flex rounded-xl p-1">
-              <button
-                type="button"
-                onClick={() => setSidebarTab('chats')}
-                className={`smooth-ui flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold ${
-                  sidebarTab === 'chats'
-                    ? 'primary-gradient text-white shadow-sm'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <MessageSquare className="h-3.5 w-3.5" />
-                Conversations
-              </button>
-              <button
-                type="button"
-                onClick={() => setSidebarTab('docs')}
-                className={`smooth-ui flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold ${
-                  sidebarTab === 'docs'
-                    ? 'primary-gradient text-white shadow-sm'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <FileText className="h-3.5 w-3.5" />
-                Documents
-                <span className="font-mono-meta rounded-full bg-black/20 px-1.5 text-[10px]">
-                  {documents.length}
-                </span>
-              </button>
-            </div>
-          </div>
-
           {sidebarTab === 'chats' ? (
             <div className="flex min-h-0 flex-1 flex-col p-3">
               <button
                 type="button"
                 onClick={handleNewConversation}
-                className="primary-gradient smooth-ui mb-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-500/20 hover:opacity-95"
+                className="smooth-ui mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-900 px-3 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-950/60 hover:bg-blue-700 active:scale-[0.98] active:bg-blue-950"
               >
                 <Plus className="h-4 w-4" />
                 New Conversation
               </button>
 
               <div className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Recent Chats
+                Chat History
               </div>
 
               <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
@@ -1428,18 +1451,18 @@ export function WorkspacePage({
                     <div
                       key={conv.id}
                       onClick={() => handleSelectConversation(conv.id)}
-                      className={`smooth-ui group flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                      className={`smooth-ui group flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs active:scale-[0.99] ${
                         activeConvId === conv.id
-                          ? 'border-orange-500/45 bg-orange-500/12 text-[var(--text-primary)] shadow-sm'
-                          : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--glass-border)] hover:bg-white/5'
+                          ? 'border-blue-800/80 bg-blue-900/35 text-white shadow-sm shadow-blue-950/50 hover:border-blue-600 hover:bg-blue-800/45 active:bg-blue-950'
+                          : 'border-transparent text-slate-300 hover:border-blue-800/50 hover:bg-blue-900/30 hover:text-white active:bg-blue-950'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <MessageSquare
                           className={`h-3.5 w-3.5 shrink-0 ${
                             activeConvId === conv.id
-                              ? 'text-orange-400'
-                              : 'text-[var(--text-muted)]'
+                              ? 'text-blue-400 group-hover:text-blue-200'
+                              : 'text-slate-400 group-hover:text-blue-300'
                           }`}
                         />
                         <span className="truncate font-medium">
@@ -1492,11 +1515,11 @@ export function WorkspacePage({
                     }}
                     className={`smooth-ui mb-3 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-4 text-center ${
                       isDragging
-                        ? 'border-orange-400 bg-orange-500/15'
-                        : 'border-[var(--glass-border-strong)] bg-white/[0.02] hover:border-orange-500/60 hover:bg-orange-500/5'
+                        ? 'border-blue-400 bg-blue-900/30'
+                        : 'border-blue-900/50 bg-blue-950/20 hover:border-blue-600/70 hover:bg-blue-950/40'
                     }`}
                   >
-                    <div className="primary-gradient flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-900 to-blue-600 text-white shadow-sm">
                       <Upload className="h-4 w-4" />
                     </div>
                     <div>
@@ -1511,7 +1534,7 @@ export function WorkspacePage({
                 </>
               ) : (
                 <div className="glass-surface mb-3 flex items-start gap-2 rounded-xl p-3 text-[11px] text-[var(--text-muted)]">
-                  <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-400" />
+                  <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400" />
                   <span>
                     Shared Company Knowledge Base. Ask questions below to search all ready documents.
                   </span>
@@ -1533,7 +1556,7 @@ export function WorkspacePage({
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex min-w-0 items-center gap-2">
-                            <FileText className="h-4 w-4 shrink-0 text-orange-400" />
+                            <FileText className="h-4 w-4 shrink-0 text-blue-400" />
                             <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
                               {doc.originalName ||
                                 doc.filename ||
@@ -1575,7 +1598,7 @@ export function WorkspacePage({
                               <button
                                 type="button"
                                 onClick={() => handleEmbedDoc(doc.id)}
-                                className="font-mono-meta rounded-md bg-orange-500/20 px-2 py-0.5 text-[10px] font-semibold text-orange-300 hover:bg-orange-500/30"
+                                className="font-mono-meta rounded-md bg-blue-900/60 px-2 py-0.5 text-[10px] font-semibold text-blue-200 hover:bg-blue-800"
                               >
                                 Embed
                               </button>
@@ -1590,14 +1613,43 @@ export function WorkspacePage({
             </div>
           )}
         </aside>
+        </div>
 
-        {/* Zone 3: Main Chat Canvas */}
-        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto px-4 pb-32 pt-6 sm:px-8">
+        {/* Zone 3: Main Chat Canvas (Right Floating Blue & White Panel) */}
+        <main
+          className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-blue-200/80 bg-gradient-to-br from-[#eff6ff] via-white to-[#dbeafe] text-slate-900 shadow-2xl shadow-blue-900/15"
+          style={
+            {
+              '--bg-base': '#dbeafe',
+              '--text-primary': '#0f172a',
+              '--text-secondary': '#1e3a8a',
+              '--text-muted': '#475569',
+              '--glass-bg': 'rgba(255, 255, 255, 0.86)',
+              '--glass-bg-strong': 'rgba(255, 255, 255, 0.96)',
+              '--glass-border': 'rgba(59, 130, 246, 0.22)',
+              '--glass-border-strong': 'rgba(37, 99, 235, 0.35)',
+            } as CSSProperties
+          }
+        >
+          {/* Top Scroll Fade-Out Mask */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-[#eff6ff] via-[#eff6ff]/75 to-transparent"
+          />
+
+          <div
+            className="flex-1 overflow-y-auto px-4 pb-32 pt-10 sm:px-8"
+            style={{
+              WebkitMaskImage:
+                'linear-gradient(to bottom, transparent 0%, black 72px, black 100%)',
+              maskImage:
+                'linear-gradient(to bottom, transparent 0%, black 72px, black 100%)',
+            }}
+          >
             <div className="mx-auto max-w-3xl space-y-6">
               {messages.length === 0 ? (
                 <div className="glass-surface-strong mx-auto mt-8 max-w-xl rounded-3xl p-8 text-center shadow-2xl">
-                  <div className="primary-gradient mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg shadow-orange-500/25">
+                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-900 to-blue-600 text-white shadow-lg shadow-blue-900/25">
                     <Sparkles className="h-6 w-6" />
                   </div>
                   <h2 className="text-lg font-bold text-[var(--text-primary)]">
@@ -1613,10 +1665,10 @@ export function WorkspacePage({
                         key={prompt}
                         type="button"
                         onClick={() => sendQueryText(prompt)}
-                        className="glass-surface smooth-ui flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs font-medium text-[var(--text-secondary)] hover:border-orange-500/45 hover:text-[var(--text-primary)]"
+                        className="glass-surface smooth-ui flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs font-medium text-[var(--text-secondary)] hover:border-blue-400/60 hover:bg-blue-50 hover:text-blue-950"
                       >
                         <span>{prompt}</span>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-blue-600" />
                       </button>
                     ))}
                   </div>
@@ -1637,8 +1689,8 @@ export function WorkspacePage({
                       }`}
                     >
                       {isAssistant ? (
-                        <div className="glass-surface w-full max-w-2xl rounded-2xl rounded-tl-md border-l-2 border-l-orange-500/80 p-5 text-sm leading-relaxed text-[var(--text-primary)] shadow-lg">
-                          <div className="max-w-none break-words [&_p]:mb-3 [&_p:last-child]:mb-0 [&_h1]:mb-3 [&_h1]:mt-4 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:mb-1.5 [&_h3]:mt-2.5 [&_h3]:font-semibold [&_strong]:font-semibold [&_ul]:my-2.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-2.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-1 [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-orange-400 [&_blockquote]:pl-3 [&_blockquote]:text-[var(--text-secondary)] [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-xs">
+                        <div className="glass-surface w-full max-w-2xl rounded-2xl rounded-tl-md border-l-2 border-l-blue-700 p-5 text-sm leading-relaxed text-[var(--text-primary)] shadow-lg">
+                          <div className="max-w-none break-words [&_p]:mb-3 [&_p:last-child]:mb-0 [&_h1]:mb-3 [&_h1]:mt-4 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:mb-1.5 [&_h3]:mt-2.5 [&_h3]:font-semibold [&_strong]:font-semibold [&_ul]:my-2.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-2.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-1 [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-blue-600 [&_blockquote]:pl-3 [&_blockquote]:text-[var(--text-secondary)] [&_code]:rounded [&_code]:bg-blue-50 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-xs [&_code]:text-blue-900">
                             <ReactMarkdown
                               remarkPlugins={[remarkGfm]}
                               components={{
@@ -1650,11 +1702,12 @@ export function WorkspacePage({
                                     return (
                                       <button
                                         type="button"
+                                        data-citation-trigger="true"
                                         onClick={() => {
                                           setInspectorMsgId(msg.id);
                                           setHighlightedCitation(num);
                                         }}
-                                        className="font-mono-meta mx-0.5 inline-flex items-center rounded-md border border-orange-500/35 bg-orange-500/15 px-1.5 py-0.2 text-[11px] font-semibold text-orange-300 transition hover:bg-orange-500/30"
+                                        className="font-mono-meta mx-0.5 inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.2 text-[11px] font-semibold text-blue-800 transition hover:border-blue-400 hover:bg-blue-100"
                                       >
                                         [{num}]
                                       </button>
@@ -1665,7 +1718,7 @@ export function WorkspacePage({
                                       href={href}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="text-orange-400 underline"
+                                      className="font-medium text-blue-700 underline hover:text-blue-900"
                                     >
                                       {children}
                                     </a>
@@ -1684,6 +1737,7 @@ export function WorkspacePage({
                             <div className="mt-4 flex items-center justify-between border-t border-[var(--glass-border)] pt-3">
                               <button
                                 type="button"
+                                data-citation-trigger="true"
                                 onClick={() => {
                                   setHighlightedCitation(null);
                                   setInspectorMsgId((prev) =>
@@ -1692,13 +1746,23 @@ export function WorkspacePage({
                                 }}
                                 className={`smooth-ui inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
                                   isInspected
-                                    ? 'border-orange-400/50 bg-orange-500/20 text-orange-200'
-                                    : 'border-[var(--glass-border-strong)] bg-white/5 text-[var(--text-secondary)] hover:border-orange-500/40 hover:text-[var(--text-primary)]'
+                                    ? 'border-blue-700 bg-blue-900 text-white shadow-sm'
+                                    : 'border-blue-200 bg-blue-50/80 text-blue-900 hover:border-blue-400 hover:bg-blue-100'
                                 }`}
                               >
-                                <FileText className="h-3.5 w-3.5 text-orange-400" />
+                                <FileText
+                                  className={`h-3.5 w-3.5 ${
+                                    isInspected ? 'text-blue-200' : 'text-blue-700'
+                                  }`}
+                                />
                                 <span>Sources</span>
-                                <span className="font-mono-meta rounded-full bg-black/25 px-1.5 py-0.2 text-[10px]">
+                                <span
+                                  className={`font-mono-meta rounded-full px-1.5 py-0.2 text-[10px] ${
+                                    isInspected
+                                      ? 'bg-blue-700 text-white'
+                                      : 'bg-blue-200/70 text-blue-900'
+                                  }`}
+                                >
                                   {msg.sources?.length ?? 0}
                                 </span>
                                 <ChevronRight className="h-3 w-3" />
@@ -1707,7 +1771,7 @@ export function WorkspacePage({
                           )}
                         </div>
                       ) : (
-                        <div className="primary-gradient max-w-xl rounded-2xl rounded-tr-md px-4 py-3 text-sm font-medium text-white shadow-lg shadow-orange-500/15">
+                        <div className="max-w-xl rounded-2xl rounded-tr-md bg-gradient-to-br from-blue-900 to-blue-700 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-blue-900/20">
                           <p className="whitespace-pre-wrap break-words">
                             {msg.content}
                           </p>
@@ -1721,7 +1785,7 @@ export function WorkspacePage({
               {sending && (
                 <div className="flex justify-start">
                   <div className="glass-surface flex items-center gap-2 rounded-2xl px-4 py-3 text-xs text-[var(--text-muted)]">
-                    <span className="h-2 w-2 animate-ping rounded-full bg-orange-400" />
+                    <span className="h-2 w-2 animate-ping rounded-full bg-blue-600" />
                     Searching documents &amp; generating answer...
                   </div>
                 </div>
@@ -1735,7 +1799,7 @@ export function WorkspacePage({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--bg-base)] via-[var(--bg-base)]/80 to-transparent px-4 pb-4 pt-6">
             <form
               onSubmit={handleSend}
-              className="glass-surface-strong pointer-events-auto mx-auto flex max-w-[780px] items-end gap-2 rounded-3xl p-2 pl-4 shadow-2xl focus-within:border-orange-500/50 focus-within:ring-2 focus-within:ring-orange-500/20"
+              className="glass-surface-strong pointer-events-auto mx-auto flex max-w-[780px] items-end gap-2 rounded-3xl p-2 pl-4 shadow-2xl focus-within:border-blue-500/60 focus-within:ring-2 focus-within:ring-blue-500/20"
             >
               <textarea
                 ref={textareaRef}
@@ -1750,7 +1814,7 @@ export function WorkspacePage({
                 type="submit"
                 disabled={sending || !query.trim()}
                 aria-label="Send message"
-                className="primary-gradient smooth-ui flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white shadow-md shadow-orange-500/25 hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
+                className="smooth-ui flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-900 text-white shadow-md shadow-blue-900/30 hover:scale-105 hover:bg-blue-700 active:scale-95 active:bg-blue-950 disabled:opacity-40 disabled:hover:scale-100"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -1758,22 +1822,25 @@ export function WorkspacePage({
           </div>
         </main>
 
-        {/* Zone 4: Right-Side Slide-Over Citation Inspector Panel (320px) */}
+        {/* Zone 4: Right-Side Floating Citation Inspector Panel (Pure Black + Dark Blue) */}
         <aside
+          ref={inspectorRef}
           aria-label="Citation Inspector"
-          className={`glass-surface-strong smooth-ui flex shrink-0 flex-col overflow-hidden border-y-0 border-r-0 ${
-            inspectedMessage ? 'w-80' : 'w-0 border-l-0 opacity-0'
+          className={`flex shrink-0 flex-col overflow-hidden rounded-2xl bg-[#000000] text-slate-100 shadow-2xl shadow-blue-950/35 transition-all duration-500 ease-in-out ${
+            inspectedMessage
+              ? 'w-80 border border-blue-900/60 opacity-100'
+              : 'w-0 border-0 opacity-0'
           }`}
         >
           {inspectedMessage && (
             <>
-              <div className="flex items-center justify-between border-b border-[var(--glass-border)] px-4 py-3">
+              <div className="flex items-center justify-between border-b border-blue-900/40 px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-orange-400" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                  <FileText className="h-4 w-4 text-blue-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-white">
                     Citation Inspector
                   </span>
-                  <span className="font-mono-meta rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">
+                  <span className="font-mono-meta rounded-full bg-blue-900/60 px-2 py-0.5 text-[10px] text-blue-200">
                     {inspectedSources.length}
                   </span>
                 </div>
@@ -1785,7 +1852,7 @@ export function WorkspacePage({
                     setHighlightedCitation(null);
                   }}
                   aria-label="Close Citation Inspector"
-                  className="smooth-ui rounded-lg p-1 text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)]"
+                  className="smooth-ui rounded-lg p-1 text-slate-400 hover:bg-blue-900/50 hover:text-white active:bg-blue-950"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1810,18 +1877,18 @@ export function WorkspacePage({
                   return (
                     <div
                       key={sourceKey}
-                      className={`glass-surface smooth-ui rounded-2xl p-3.5 ${
+                      className={`smooth-ui rounded-2xl border p-3.5 ${
                         isHighlighted
-                          ? 'border-orange-400/60 bg-orange-500/10 shadow-md'
-                          : ''
+                          ? 'border-blue-500/80 bg-blue-900/30 shadow-md shadow-blue-950/50'
+                          : 'border-blue-900/45 bg-blue-950/20 hover:border-blue-700/60 hover:bg-blue-950/35'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
-                          <span className="primary-gradient font-mono-meta flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold text-white">
+                          <span className="font-mono-meta flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-900 text-[11px] font-bold text-white shadow-sm shadow-blue-950/60">
                             {citationNumber}
                           </span>
-                          <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                          <span className="truncate text-xs font-semibold text-white">
                             {filename}
                           </span>
                         </div>
@@ -1829,18 +1896,18 @@ export function WorkspacePage({
 
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {page !== null && (
-                          <span className="font-mono-meta rounded-md bg-white/10 px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">
+                          <span className="font-mono-meta rounded-md border border-blue-900/60 bg-blue-950/50 px-2 py-0.5 text-[10px] text-blue-200">
                             Page {page}
                           </span>
                         )}
                         {canUploadAndEmbed && chunkIndex !== null && (
-                          <span className="font-mono-meta rounded-md bg-white/5 px-2 py-0.5 text-[10px] text-[var(--text-muted)]">
+                          <span className="font-mono-meta rounded-md border border-blue-900/40 bg-blue-950/30 px-2 py-0.5 text-[10px] text-slate-300">
                             Chunk {chunkIndex}
                           </span>
                         )}
                       </div>
 
-                      <p className="mt-2.5 whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--text-secondary)]">
+                      <p className="mt-2.5 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-300">
                         {displayedContent}
                       </p>
 
@@ -1853,7 +1920,7 @@ export function WorkspacePage({
                               [sourceKey]: !prev[sourceKey],
                             }))
                           }
-                          className="mt-2 text-xs font-semibold text-orange-400 hover:text-orange-300"
+                          className="smooth-ui mt-2 text-xs font-semibold text-blue-400 hover:text-blue-200 active:text-blue-500"
                         >
                           {isExpanded ? 'View less' : 'View more'}
                         </button>

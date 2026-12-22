@@ -12,20 +12,21 @@ function isWithinTwoDays(doc: DocumentItem | null | undefined, now: number): boo
   const createdMs = Date.parse(doc.createdAt);
   if (Number.isNaN(createdMs)) return false;
   const ageMs = now - createdMs;
-  return ageMs >= 0 && ageMs < ANNOUNCEMENT_TTL_MS;
+  return ageMs >= -60_000 && ageMs < ANNOUNCEMENT_TTL_MS;
 }
 
 export function AnnouncementBar({ latestDoc }: AnnouncementBarProps) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
+    setNow(Date.now());
+
     if (!latestDoc?.createdAt) return;
     const createdMs = Date.parse(latestDoc.createdAt);
     if (Number.isNaN(createdMs)) return;
 
     const remainingMs = createdMs + ANNOUNCEMENT_TTL_MS - Date.now();
     if (remainingMs <= 0) {
-      setNow(Date.now());
       return;
     }
 
@@ -48,16 +49,16 @@ export function AnnouncementBar({ latestDoc }: AnnouncementBarProps) {
     'New document';
 
   return (
-    <div className="ticker-wrap glass-surface flex h-8 items-center overflow-hidden border-x-0 border-t-0">
-      <div className="primary-gradient z-10 mx-2 flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+    <div className="ticker-wrap flex h-8 items-center overflow-hidden border-b border-blue-900/40 bg-[#050b18] text-slate-200">
+      <div className="z-10 mx-2 flex shrink-0 items-center gap-1.5 rounded-full bg-blue-900 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-300" />
         Latest
       </div>
       <div className="flex-1 overflow-hidden">
-        <div className="ticker-track text-[11px] text-[var(--text-secondary)]">
+        <div className="ticker-track text-[11px] text-slate-300">
           <div className="flex items-center gap-6 whitespace-nowrap px-4">
             <span>
-              New document <strong className="font-semibold text-orange-400">{docName}</strong> is ready — ask questions or inspect cited excerpts now.
+              New document <strong className="font-semibold text-blue-300">{docName}</strong> is ready — ask questions or inspect cited excerpts now.
             </span>
             <span className="opacity-40">•</span>
             <span>
@@ -67,7 +68,7 @@ export function AnnouncementBar({ latestDoc }: AnnouncementBarProps) {
           </div>
           <div className="flex items-center gap-6 whitespace-nowrap px-4" aria-hidden="true">
             <span>
-              New document <strong className="font-semibold text-orange-400">{docName}</strong> is ready — ask questions or inspect cited excerpts now.
+              New document <strong className="font-semibold text-blue-300">{docName}</strong> is ready — ask questions or inspect cited excerpts now.
             </span>
             <span className="opacity-40">•</span>
             <span>
