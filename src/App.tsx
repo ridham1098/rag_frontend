@@ -109,10 +109,10 @@ export function App() {
     null;
 
   return (
-    <div className="relative min-h-screen text-[var(--text-primary)] lg:h-screen lg:overflow-hidden">
+    <div className="relative h-[100dvh] w-full overflow-hidden text-[var(--text-primary)]">
       <div className="ambient-mesh" aria-hidden="true" />
 
-      <div className="relative z-10 flex min-h-screen flex-col lg:h-screen lg:overflow-hidden">
+      <div className="relative z-10 flex h-full min-h-0 flex-col overflow-hidden">
         {!checkingSession && user && !user.mustChangePassword && (
           <AnnouncementBar latestDoc={latestReadyDoc} />
         )}

@@ -131,10 +131,10 @@ export function RbacUsersModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-300/80 bg-slate-100 text-slate-900 shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-300/80 bg-slate-100 text-slate-900 shadow-2xl sm:rounded-3xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-300/70 bg-slate-200/60 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-slate-300/70 bg-slate-200/60 px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center gap-2.5">
             <Crown className="h-4 w-4 text-black" />
             <h2 className="text-sm font-bold text-black">
@@ -151,13 +151,13 @@ export function RbacUsersModal({
           </button>
         </div>
 
-        <div className="max-h-[78vh] space-y-5 overflow-y-auto p-5 text-xs">
+        <div className="max-h-[82dvh] space-y-4 overflow-y-auto p-3.5 text-xs sm:space-y-5 sm:p-5">
           {/* Add User Form */}
           <form
             onSubmit={handleSubmit}
-            className="flex flex-wrap items-end gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-4"
+            className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-12"
           >
-            <div className="min-w-[140px] flex-1 space-y-1">
+            <div className="space-y-1 lg:col-span-3">
               <label className="block font-semibold text-slate-800">
                 Name
               </label>
@@ -171,7 +171,7 @@ export function RbacUsersModal({
               />
             </div>
 
-            <div className="min-w-[180px] flex-1 space-y-1">
+            <div className="space-y-1 lg:col-span-5">
               <label className="block font-semibold text-slate-800">
                 Add User Email
               </label>
@@ -185,7 +185,7 @@ export function RbacUsersModal({
               />
             </div>
 
-            <div className="min-w-[150px] flex-1 space-y-1">
+            <div className="space-y-1 lg:col-span-4">
               <label className="block font-semibold text-slate-800">
                 Temporary Password
               </label>
@@ -200,14 +200,14 @@ export function RbacUsersModal({
               />
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1 sm:col-span-1 lg:col-span-8">
               <label className="block font-semibold text-slate-800">
                 Role
               </label>
               <select
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value as UserRole)}
-                className="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-black focus:border-black focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-black focus:border-black focus:outline-none"
               >
                 <option value="employee">Employee (No Control)</option>
                 <option value="admin">Admin (Upload &amp; Embed)</option>
@@ -217,7 +217,7 @@ export function RbacUsersModal({
 
             <button
               type="submit"
-              className="smooth-ui inline-flex items-center gap-1.5 rounded-xl bg-black px-3.5 py-2 font-semibold text-white shadow-md hover:bg-slate-800 active:scale-[0.98] active:bg-slate-900"
+              className="smooth-ui inline-flex w-full items-center justify-center gap-1.5 self-end rounded-xl bg-black px-3.5 py-2 font-semibold text-white shadow-md hover:bg-slate-800 active:scale-[0.98] active:bg-slate-900 sm:col-span-1 lg:col-span-4"
             >
               <UserPlus className="h-3.5 w-3.5" />
               Add User
@@ -230,14 +230,14 @@ export function RbacUsersModal({
               <div className="font-semibold text-slate-800">
                 Team Members ({filteredUsers.length} / {users.length})
               </div>
-              <div className="relative">
+              <div className="relative w-full sm:w-auto">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search email or role..."
-                  className="rounded-xl border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-black placeholder-slate-400 focus:border-black focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-black placeholder-slate-400 focus:border-black focus:outline-none sm:w-52"
                 />
               </div>
             </div>

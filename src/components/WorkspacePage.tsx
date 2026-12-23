@@ -217,7 +217,9 @@ export function WorkspacePage({
   const [usersModalOpen, setUsersModalOpen] = useState(false);
   const [roleInfoOpen, setRoleInfoOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
   const [sidebarTab, setSidebarTab] = useState<'chats' | 'docs'>('chats');
   const [isDragging, setIsDragging] = useState(false);
 
@@ -647,6 +649,9 @@ export function WorkspacePage({
   const handleSelectConversation = async (id: string) => {
     setActiveConvId(id);
     setInspectorMsgId(null);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
 
     if (demoMode) return;
 
@@ -667,6 +672,9 @@ export function WorkspacePage({
   const handleNewConversation = async () => {
     setStatusError(null);
     setInspectorMsgId(null);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
 
     if (demoMode) {
       const newId = `demo-conv-${Date.now()}`;
@@ -957,18 +965,31 @@ export function WorkspacePage({
       }`}
     >
       {/* Top Header */}
-      <header className="glass-surface-strong flex shrink-0 flex-wrap items-center justify-between gap-3 border-x-0 border-t-0 px-4 py-2.5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-900 to-blue-600 text-white shadow-md shadow-blue-900/30">
+      <header className="glass-surface-strong flex shrink-0 items-center justify-between gap-2 border-x-0 border-t-0 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+            className="smooth-ui flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--glass-border)] text-[var(--text-primary)] hover:bg-white/10 md:hidden"
+          >
+            {sidebarOpen ? (
+              <PanelLeftClose className="h-4 w-4" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" />
+            )}
+          </button>
+
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-900 to-blue-600 text-white shadow-md shadow-blue-900/30">
             <Flame className="h-4 w-4" />
           </div>
 
-          <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
+          <span className="truncate text-sm font-bold tracking-tight text-[var(--text-primary)]">
             DocuMind AI
           </span>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-md ${
+            className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-md sm:inline-flex ${
               isSuperAdmin
                 ? 'border-white/90 bg-white text-black shadow-sm'
                 : canUploadAndEmbed
@@ -1020,18 +1041,18 @@ export function WorkspacePage({
                     );
                 }
               }}
-              className="smooth-ui inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-black px-3 py-1.5 font-semibold text-white shadow-sm hover:border-white hover:bg-white hover:text-black active:scale-[0.98]"
+              className="smooth-ui inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-black px-2.5 py-1.5 font-semibold text-white shadow-sm hover:border-white hover:bg-white hover:text-black active:scale-[0.98] sm:px-3"
             >
-              <Crown className="h-3.5 w-3.5" />
+              <Crown className="hidden h-3.5 w-3.5 sm:inline" />
               <Users className="h-3.5 w-3.5" />
-              <span>Manage Users</span>
+              <span className="hidden sm:inline">Manage Users</span>
               <span className="font-mono-meta rounded-full bg-current/15 px-1.5 py-0.2 text-[10px]">
                 {rbacUsers.length}
               </span>
             </button>
           )}
 
-          <span className="glass-surface font-mono-meta hidden rounded-xl px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)] sm:inline-flex">
+          <span className="glass-surface font-mono-meta hidden rounded-xl px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)] lg:inline-flex">
             {user.email}
           </span>
         </div>
@@ -1055,11 +1076,22 @@ export function WorkspacePage({
         </div>
       )}
 
-      {/* 4-Zone Workspace (Floating Rounded Panels) */}
-      <div className="flex min-h-0 flex-1 gap-2.5 overflow-hidden p-2.5 sm:gap-3 sm:p-3">
+      {/* 4-Zone Workspace (Floating Rounded Panels, Slide-Over Drawers on Mobile/Tablet) */}
+      <div className="relative flex min-h-0 flex-1 gap-2 overflow-hidden p-2 sm:gap-3 sm:p-3">
+        {/* Mobile Sidebar Backdrop */}
+        {sidebarOpen && (
+          <div
+            aria-hidden="true"
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 z-30 bg-black/50 backdrop-blur-[2px] md:hidden"
+          />
+        )}
+
         {/* Left Floating Rounded Panel (Pure Black + Dark Blue Interactive Buttons) */}
         <div
-          className="flex shrink-0 overflow-hidden rounded-2xl border border-blue-900/60 bg-[#000000] text-blue-50 shadow-2xl shadow-blue-950/35"
+          className={`flex shrink-0 overflow-hidden rounded-2xl border border-blue-900/60 bg-[#000000] text-blue-50 shadow-2xl shadow-blue-950/35 transition-transform duration-300 ease-in-out max-md:fixed max-md:inset-y-2 max-md:left-2 max-md:z-40 max-md:max-w-[calc(100vw-16px)] ${
+            sidebarOpen ? 'max-md:translate-x-0' : 'max-md:-translate-x-[120%]'
+          }`}
           style={
             {
               '--primary-gradient':
@@ -1204,7 +1236,7 @@ export function WorkspacePage({
         {themeMenuOpen && (
           <div
             ref={themeMenuRef}
-            className="glass-surface-strong fixed bottom-[72px] left-[76px] z-40 w-52 overflow-hidden rounded-2xl p-1.5 text-xs shadow-2xl"
+            className="glass-surface-strong fixed bottom-[72px] left-[70px] z-50 w-52 max-w-[calc(100vw-88px)] overflow-hidden rounded-2xl p-1.5 text-xs shadow-2xl sm:left-[76px]"
           >
             <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Appearance
@@ -1246,7 +1278,7 @@ export function WorkspacePage({
         {roleInfoOpen && (
           <div
             ref={profileMenuRef}
-            className="fixed bottom-4 left-[76px] z-40 w-72 overflow-hidden rounded-2xl border border-blue-900/60 bg-[#000000] text-xs text-slate-200 shadow-2xl shadow-blue-950/70"
+            className="fixed bottom-4 left-[70px] z-50 w-72 max-w-[calc(100vw-88px)] overflow-hidden rounded-2xl border border-blue-900/60 bg-[#000000] text-xs text-slate-200 shadow-2xl shadow-blue-950/70 sm:left-[76px]"
           >
             <div className="border-b border-blue-900/40 px-4 py-3.5">
               <div className="flex items-center gap-3">
@@ -1455,10 +1487,10 @@ export function WorkspacePage({
           </div>
         )}
 
-        {/* Zone 2: Collapsible Context Sidebar (290px) */}
+        {/* Zone 2: Collapsible Context Sidebar (290px on desktop, fluid on mobile) */}
         <aside
           className={`smooth-ui flex shrink-0 flex-col overflow-hidden ${
-            sidebarOpen ? 'w-64 sm:w-72 md:w-[292px]' : 'w-0 opacity-0'
+            sidebarOpen ? 'w-[min(272px,calc(100vw-76px))] md:w-[272px] lg:w-[292px]' : 'w-0 opacity-0'
           }`}
         >
           {sidebarTab === 'chats' ? (
@@ -1689,7 +1721,7 @@ export function WorkspacePage({
           />
 
           <div
-            className="flex-1 overflow-y-auto px-4 pb-32 pt-10 sm:px-8"
+            className="flex-1 overflow-y-auto px-3 pb-28 pt-8 sm:px-6 sm:pb-32 sm:pt-10 lg:px-8"
             style={{
               WebkitMaskImage:
                 'linear-gradient(to bottom, transparent 0%, black 72px, black 100%)',
@@ -1856,7 +1888,7 @@ export function WorkspacePage({
                               <Copy className="h-3.5 w-3.5" />
                             )}
                           </button>
-                          <div className="max-w-xl rounded-2xl rounded-tr-md bg-gradient-to-br from-blue-900 to-blue-700 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-blue-900/20">
+                          <div className="max-w-[82vw] rounded-2xl rounded-tr-md bg-gradient-to-br from-blue-900 to-blue-700 px-3.5 py-2.5 text-sm font-medium text-white shadow-lg shadow-blue-900/20 sm:max-w-xl sm:px-4 sm:py-3">
                             <p className="whitespace-pre-wrap break-words">
                               {msg.content}
                             </p>
@@ -1908,14 +1940,26 @@ export function WorkspacePage({
           </div>
         </main>
 
-        {/* Zone 4: Right-Side Floating Citation Inspector Panel (Pure Black + Dark Blue) */}
+        {/* Mobile/Tablet Citation Inspector Backdrop */}
+        {inspectedMessage && (
+          <div
+            aria-hidden="true"
+            onClick={() => {
+              setInspectorMsgId(null);
+              setHighlightedCitation(null);
+            }}
+            className="fixed inset-0 z-30 bg-black/50 backdrop-blur-[2px] lg:hidden"
+          />
+        )}
+
+        {/* Zone 4: Right-Side Floating Citation Inspector Panel (Drawer on < lg) */}
         <aside
           ref={inspectorRef}
           aria-label="Citation Inspector"
-          className={`flex shrink-0 flex-col overflow-hidden rounded-2xl bg-[#000000] text-slate-100 shadow-2xl shadow-blue-950/35 transition-all duration-500 ease-in-out ${
+          className={`flex shrink-0 flex-col overflow-hidden rounded-2xl bg-[#000000] text-slate-100 shadow-2xl shadow-blue-950/35 transition-all duration-500 ease-in-out max-lg:fixed max-lg:inset-y-2 max-lg:right-2 max-lg:z-40 ${
             inspectedMessage
-              ? 'w-80 border border-blue-900/60 opacity-100'
-              : 'w-0 border-0 opacity-0'
+              ? 'w-[min(92vw,20rem)] border border-blue-900/60 opacity-100 max-lg:translate-x-0 lg:w-80'
+              : 'pointer-events-none w-0 border-0 opacity-0 max-lg:translate-x-[120%]'
           }`}
         >
           {inspectedMessage && (

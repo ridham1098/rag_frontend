@@ -64,10 +64,10 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   };
 
   return (
-    <div className="grid min-h-screen w-full flex-1 grid-cols-1 bg-[#000000] lg:grid-cols-12">
-      {/* Left Royal Blue Showcase Panel */}
+    <div className="grid min-h-[100dvh] w-full flex-1 grid-cols-1 overflow-y-auto bg-[#000000] lg:h-[100dvh] lg:grid-cols-12 lg:overflow-hidden">
+      {/* Left Royal Blue Showcase Panel (Desktop Split Only — Seamless Single Screen on Mobile) */}
       <div
-        className="animate-gradient-run relative flex flex-col justify-between gap-8 overflow-hidden p-6 text-white sm:p-10 lg:col-span-6 lg:rounded-r-[56px] lg:p-12"
+        className="animate-gradient-run relative hidden flex-col justify-between gap-8 overflow-hidden p-10 text-white lg:col-span-6 lg:flex lg:rounded-r-[56px] lg:p-12"
         style={{
           background:
             'radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.38), transparent 45%), linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 40%, #0b1630 75%, #020617 100%)',
@@ -135,7 +135,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
               Private Knowledge Workspace
             </div>
 
-            <h1 className="max-w-md text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-4xl">
+            <h1 className="max-w-md text-2xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-3xl lg:text-4xl">
               Ask your documents{' '}
               <span className="inline-flex min-w-[9ch] items-center text-black">
                 <span>{typedWord}</span>
@@ -150,7 +150,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
           </div>
 
           {/* Seamless Floating 3D RAG Pipeline (Background Erased via Screen Blend) */}
-          <div className="space-y-3">
+          <div className="mx-auto w-full max-w-lg space-y-3 lg:max-w-none">
             <div className="group relative overflow-hidden mix-blend-screen">
               <img
                 src={ragHeroImg}
@@ -172,15 +172,63 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
           </div>
         </div>
 
-        {/* Right Sign In Panel */}
+        {/* Right Sign In Panel (Full Seamless Screen on Mobile/Tablet) */}
         <div
-          className="flex items-center justify-center p-6 sm:p-10 lg:col-span-6 lg:p-12"
+          className="flex min-h-[100dvh] flex-col items-center justify-center gap-6 px-5 py-8 sm:gap-8 sm:p-10 lg:col-span-6 lg:min-h-0 lg:p-12"
           style={{
             background:
-              'radial-gradient(circle at 92% 45%, rgba(29, 78, 216, 0.2), transparent 52%), radial-gradient(circle at 0% 50%, rgba(30, 58, 138, 0.16), transparent 42%), #000000',
+              'radial-gradient(circle at 50% 0%, rgba(29, 78, 216, 0.34), transparent 55%), radial-gradient(circle at 92% 75%, rgba(30, 58, 138, 0.22), transparent 50%), #000000',
           }}
         >
-          <div className="w-full max-w-sm space-y-6">
+          {/* Mobile/Tablet unified brand header (no split partition) */}
+          <div className="flex w-full max-w-sm flex-col items-center gap-5 text-center sm:max-w-md lg:hidden">
+            <div className="flex w-full items-center justify-between">
+              <div className="flex items-center gap-2.5 text-left">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-900 text-white shadow-lg shadow-blue-900/40 sm:h-10 sm:w-10">
+                  <Flame className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold leading-tight text-white sm:text-base">
+                    DocuMind AI
+                  </div>
+                  <div className="text-[10px] text-blue-200/70 sm:text-xs">
+                    Private Knowledge Workspace
+                  </div>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/25 bg-blue-950/50 px-2.5 py-1 text-[10px] font-medium text-blue-100 sm:text-xs">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                </span>
+                Live
+              </span>
+            </div>
+
+            {/* Tablet-only seamless hero artwork (fills vertical space naturally with zero split line) */}
+            <div className="hidden w-full flex-col items-center gap-3 sm:flex">
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white">
+                Ask your documents{' '}
+                <span className="text-blue-400">{typedWord}</span>
+              </h1>
+              <div className="w-full max-w-md overflow-hidden mix-blend-screen">
+                <img
+                  src={ragHeroImg}
+                  alt="RAG pipeline converting documents into verified cited answers"
+                  className="block h-auto w-full scale-[1.06] object-cover object-center"
+                  style={{
+                    filter: 'brightness(0.95) contrast(1.32) saturate(1.18)',
+                    WebkitMaskImage:
+                      'linear-gradient(to bottom, transparent 0%, black 18%, black 92%, transparent 100%)',
+                    maskImage:
+                      'linear-gradient(to bottom, transparent 0%, black 18%, black 92%, transparent 100%)',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full max-w-sm space-y-6 rounded-3xl border border-blue-500/20 bg-white/[0.03] p-6 shadow-2xl backdrop-blur-xl sm:max-w-md sm:p-8 lg:max-w-sm lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-400">
                 Secure Sign In
@@ -266,6 +314,11 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
               </button>
             </form>
           </div>
+
+          {/* Mobile-only subtle footer */}
+          <p className="text-center text-[11px] text-slate-500 lg:hidden">
+            © DocuMind AI • Internal use only
+          </p>
         </div>
     </div>
   );
