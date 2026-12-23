@@ -174,12 +174,13 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
 
       {/* Right Sign In Panel (Full Seamless Screen on Mobile/Tablet) */}
       <div
-        className="flex min-h-[100dvh] flex-col items-center justify-center gap-6 px-5 py-8 sm:gap-8 sm:p-10 lg:col-span-6 lg:min-h-0 lg:p-12"
+        className="flex min-h-[100dvh] flex-col items-center px-5 py-6 sm:p-8 lg:col-span-6 lg:min-h-0 lg:justify-center lg:p-12"
         style={{
           background:
             'radial-gradient(circle at 50% 0%, rgba(29, 78, 216, 0.34), transparent 55%), radial-gradient(circle at 92% 75%, rgba(30, 58, 138, 0.22), transparent 50%), #000000',
         }}
       >
+        <div className="my-auto flex w-full flex-col items-center gap-5 sm:gap-6">
         {/* Mobile/Tablet unified brand header (no split partition) */}
         <div className="flex w-full max-w-sm flex-col items-center gap-5 text-center sm:max-w-md lg:hidden">
           <div className="flex w-full items-center justify-between">
@@ -206,12 +207,12 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
           </div>
 
           {/* Tablet-only seamless hero artwork (soft fade into black background) */}
-          <div className="hidden w-full flex-col items-center gap-3 sm:flex">
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white">
+          <div className="hidden w-full flex-col items-center gap-2 sm:flex">
+            <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white md:text-3xl">
               Ask your documents{' '}
               <span className="text-blue-400">{typedWord}</span>
             </h1>
-            <div className="relative w-full max-w-md overflow-hidden mix-blend-screen">
+            <div className="relative w-full max-w-xs overflow-hidden mix-blend-screen md:max-w-sm">
               <img
                 src={ragHeroImg}
                 alt="RAG pipeline converting documents into verified cited answers"
@@ -324,6 +325,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
         <p className="text-center text-[11px] text-slate-500 lg:hidden">
           © DocuMind AI • Internal use only
         </p>
+        </div>
       </div>
     </div>
   );
